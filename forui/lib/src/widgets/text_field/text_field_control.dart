@@ -60,23 +60,33 @@ class _TextFieldControlState extends State<TextFieldControl> {
 class _ProxyController extends TextEditingController {
   TextEditingValue? _unsynced;
   ValueChanged<TextEditingValue> _onChange;
+  bool _updating = false;
 
   new(super.value, this._onChange) : _unsynced = value, super.fromValue();
 
   void update(TextEditingValue newValue, ValueChanged<TextEditingValue> onChange) {
     _onChange = onChange;
-    if (super.value != newValue) {
-      _unsynced = newValue;
-      super.value = newValue;
-    } else if (_unsynced != newValue) {
-      _unsynced = newValue;
-      notifyListeners();
+    _updating = true;
+    try {
+      if (super.value != newValue) {
+        _unsynced = newValue;
+        super.value = newValue;
+      } else if (_unsynced != newValue) {
+        _unsynced = newValue;
+        notifyListeners();
+      }
+    } finally {
+      _updating = false;
     }
   }
 
   @override
   set value(TextEditingValue newValue) {
-    if (super.value != newValue) {
+    if (_updating) {
+      // A listener reacting to update(...), e.g. a focused EditableText fixing an invalid selection. update(...) runs
+      // during build, so the change is applied locally rather than reported.
+      super.value = newValue;
+    } else if (super.value != newValue) {
       _unsynced = newValue;
       _onChange(newValue);
     }

@@ -39,23 +39,33 @@ class FAutocompleteController extends FTypeaheadController {
 class _ProxyController extends FAutocompleteController {
   TextEditingValue? _unsynced;
   ValueChanged<TextEditingValue> _onChange;
+  bool _updating = false;
 
   new(super.value, this._onChange) : _unsynced = value, super.fromValue();
 
   void update(TextEditingValue newValue, ValueChanged<TextEditingValue> onChange) {
     _onChange = onChange;
-    if (super.rawValue != newValue) {
-      _unsynced = newValue;
-      super.rawValue = newValue;
-    } else if (_unsynced != newValue) {
-      _unsynced = newValue;
-      notifyListeners();
+    _updating = true;
+    try {
+      if (super.rawValue != newValue) {
+        _unsynced = newValue;
+        super.rawValue = newValue;
+      } else if (_unsynced != newValue) {
+        _unsynced = newValue;
+        notifyListeners();
+      }
+    } finally {
+      _updating = false;
     }
   }
 
   @override
   set rawValue(TextEditingValue value) {
-    if (super.value != value) {
+    if (_updating) {
+      // A listener reacting to update(...), e.g. a focused EditableText fixing an invalid selection. update(...) runs
+      // during build, so the change is applied locally rather than reported.
+      super.rawValue = value;
+    } else if (super.value != value) {
       _unsynced = value;
       _onChange(value);
     }

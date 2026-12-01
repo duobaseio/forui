@@ -11,24 +11,32 @@ import '../../test_scaffold.dart';
 void main() {
   testWidgets('lifted', (tester) async {
     var value = const TextEditingValue(text: 'initial');
-    TextEditingValue? received;
+    late StateSetter setState;
 
-    Widget buildWidget() => TestScaffold.app(
-      child: FTextFormField(
-        control: .lifted(value: value, onChange: (v) => received = v),
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: StatefulBuilder(
+          builder: (context, set) {
+            setState = set;
+            return Form(
+              child: FTextFormField(
+                control: .lifted(value: value, onChange: (v) => set(() => value = v)),
+              ),
+            );
+          },
+        ),
       ),
     );
-
-    await tester.pumpWidget(buildWidget());
 
     expect(find.text('initial'), findsOneWidget);
 
     await tester.enterText(find.byType(EditableText), 'typed');
     await tester.pumpAndSettle();
-    expect(received?.text, 'typed');
+    expect(value.text, 'typed');
+    expect(find.text('typed'), findsOneWidget);
 
-    value = const TextEditingValue(text: 'external');
-    await tester.pumpWidget(buildWidget());
+    // The field is focused and the external value has no selection.
+    setState(() => value = const TextEditingValue(text: 'external'));
     await tester.pumpAndSettle();
     expect(find.text('external'), findsOneWidget);
   });

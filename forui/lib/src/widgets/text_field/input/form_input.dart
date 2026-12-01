@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 // We call this InputFormField to avoid confusion with Flutter's TextFormField.
@@ -79,7 +80,23 @@ class TextFormFieldState extends FormFieldState<String> {
   // cases, we'll also receive change notifications for changes originating from within this class -- for example, the
   // reset() method. In such cases, the FormField value will already have been set.
   void _handleTextEditingChange() {
-    if (widget.controller.text != value) {
+    if (widget.controller.text == value) {
+      return;
+    }
+
+    // [SchedulerPhase.persistentCallbacks] is the build/layout/paint pipeline according to the source code in
+    // [SchedulerBinding.handleDrawFrame].
+    //
+    // This is needed because proxy controllers notify listeners during didUpdateWidget, which runs in the build phase.
+    // Calling didChange synchronously would trigger Form.setState() on a parent Form when it has already been built.
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      final current = widget.controller.text;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.controller.text == current && widget.controller.text != value) {
+          didChange(widget.controller.text);
+        }
+      });
+    } else {
       didChange(widget.controller.text);
     }
   }

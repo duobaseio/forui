@@ -48,20 +48,34 @@ void main() {
   group('lifted', () {
     testWidgets('lifted', (tester) async {
       var value = TextEditingValue.empty;
+      late StateSetter setState;
 
       await tester.pumpWidget(
         TestScaffold.app(
           child: StatefulBuilder(
-            builder: (context, setState) => FAutocomplete.text(
-              key: key,
-              control: .lifted(value: value, onChange: (v) => setState(() => value = v)),
-              items: fruits,
-            ),
+            builder: (context, set) {
+              setState = set;
+              return FAutocomplete.text(
+                key: key,
+                control: .lifted(value: value, onChange: (v) => set(() => value = v)),
+                items: fruits,
+              );
+            },
           ),
         ),
       );
 
       expect(find.byKey(key), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'typed');
+      await tester.pumpAndSettle();
+      expect(value.text, 'typed');
+      expect(find.text('typed'), findsOneWidget);
+
+      // The field is focused and the external value has no selection.
+      setState(() => value = const TextEditingValue(text: 'external'));
+      await tester.pumpAndSettle();
+      expect(find.text('external'), findsOneWidget);
     });
 
     testWidgets('showing popover does not cause error', (tester) async {
