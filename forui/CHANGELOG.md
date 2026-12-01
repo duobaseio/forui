@@ -1,5 +1,9 @@
 ## 0.28.1 (Next)
 
+### `FAutocomplete`
+* Fix `FAutocompleteControl.lifted(...)` calling `onChange` during build.
+
+
 ### `FButton`
 * Fix `FButton` with a `semanticsLabel` not being focusable by assistive technologies.
 
@@ -14,6 +18,11 @@
 
 ### `FTappable`
 * Fix `FTappable(excludeSemantics: true)` not being focusable by assistive technologies.
+
+
+### `FTextField` & `FTextFormField`
+* Fix `FTextFieldControl.lifted(...)` calling `onChange` during build.
+* Fix `FTextFormField` with `FTextFieldControl.lifted(...)` throwing inside a `Form` when the value changes.
 
 
 ### `FTileGroup`
