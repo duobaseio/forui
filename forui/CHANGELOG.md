@@ -1,4 +1,4 @@
-## 0.28.1 (Next)
+## 0.28.1
 
 ### `FAutocomplete`
 * Fix `FAutocompleteControl.lifted(...)` calling `onChange` during build.
