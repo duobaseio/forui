@@ -48,6 +48,8 @@ To generate a specific style for customization:
 ### `showFSheet(...)`
 <UsageSnippet usage={sheetShowUsage} />
 
+By default, tapping the barrier dismisses a modal sheet. Pass `barrierDismissible: false` to prevent that dismissal while retaining the modal barrier. Provide an explicit close, cancel, or save action so the sheet can still be dismissed.
+
 ### `FModalSheetRoute(...)`
 <UsageSnippet usage={sheetRouteUsage} />
 

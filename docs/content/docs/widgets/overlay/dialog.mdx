@@ -60,6 +60,8 @@ To generate a specific style for customization:
 ### `showFDialog(...)`
 <UsageSnippet usage={dialogShowUsage} />
 
+By default, tapping the barrier dismisses the dialog. Pass `barrierDismissible: false` to keep it open when the barrier is tapped. The barrier still blocks interaction with the content behind the dialog, so provide an explicit cancel, close, or save action.
+
 ### `FDialog(...)`
 <UsageSnippet usage={dialogUsage} />
 
