@@ -1,0 +1,54 @@
+---
+title: Rating
+description: Display or select a rating using a row of icons.
+apiReference: https://pub.dev/documentation/forui/latest/forui.widgets.rating/
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Widget } from '@/components/demo/widget';
+import { CodeSnippet } from '@/components/code-snippet/code-snippet';
+import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
+import defaultSnippet from '@/snippets/examples/form/rating/default.json';
+import interactiveSnippet from '@/snippets/examples/form/rating/interactive.json';
+import ratingUsage from '@/snippets/usages/form/rating/rating.json';
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='form/rating'/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={defaultSnippet} />
+  </Tab>
+</Tabs>
+
+## CLI
+
+```shell copy
+dart run forui style create rating
+```
+
+Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles full and half icons.
+Use `FRatingStyle.spacing` to adjust the gap between icons.
+
+## Usage
+
+### `FRating(...)`
+
+<UsageSnippet usage={ratingUsage} />
+
+## Examples
+
+### Interactive Rating
+
+Provide `onChange` and update `value` when the user selects a rating. The rating previews under the pointer. Arrow keys
+change the focused rating by one step, and Home and End select the minimum and maximum. To allow half steps, provide
+`halfFilledIcon`.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='form/rating' variant='interactive'/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={interactiveSnippet} />
+  </Tab>
+</Tabs>

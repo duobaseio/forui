@@ -364,6 +364,16 @@ final class FThemeData._({
   /// ```
   @override required final FRadioStyle radioStyle,
 
+  /// The rating style.
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create rating
+  /// ```
+  @override required final FRatingStyle ratingStyle,
+
   /// The resizable styles.
   ///
   /// ## CLI
@@ -587,6 +597,7 @@ final class FThemeData._({
     FPopoverMenuStyle? popoverMenuStyle,
     FProgressStyle? progressStyle,
     FRadioStyle? radioStyle,
+    FRatingStyle? ratingStyle,
     FVariants<
       FResizableAxisVariantConstraint,
       FResizableAxisVariant,
@@ -703,6 +714,7 @@ final class FThemeData._({
           .inherit(colors: colors, style: style, typography: typography, hapticFeedback: hapticFeedback, touch: touch),
       progressStyle: progressStyle ?? .inherit(colors: colors, style: style),
       radioStyle: radioStyle ?? .inherit(colors: colors, style: style, touch: touch),
+      ratingStyle: ratingStyle ?? .inherit(colors: colors, style: style),
       resizableStyles: resizableStyles == null
           ? FResizableStyles.inherit(colors: colors, icons: icons, style: style, hapticFeedback: hapticFeedback)
           : FResizableStyles(resizableStyles),
@@ -846,6 +858,7 @@ final class FThemeData._({
     popoverMenuStyle: a.popoverMenuStyle.lerp(b.popoverMenuStyle, t),
     progressStyle: a.progressStyle.lerp(b.progressStyle, t),
     radioStyle: a.radioStyle.lerp(b.radioStyle, t),
+    ratingStyle: a.ratingStyle.lerp(b.ratingStyle, t),
     resizableStyles: FVariants.lerpWhereUsing(
       a.resizableStyles,
       b.resizableStyles,
@@ -1383,6 +1396,7 @@ final class FThemeData._({
     FPopoverMenuStyleDelta? popoverMenuStyle,
     FProgressStyleDelta? progressStyle,
     FRadioStyleDelta? radioStyle,
+    FRatingStyleDelta? ratingStyle,
     FVariantsDelta<
       FResizableAxisVariantConstraint,
       FResizableAxisVariant,
@@ -1453,6 +1467,7 @@ final class FThemeData._({
     popoverMenuStyle: popoverMenuStyle?.call(this.popoverMenuStyle) ?? this.popoverMenuStyle,
     progressStyle: progressStyle?.call(this.progressStyle) ?? this.progressStyle,
     radioStyle: radioStyle?.call(this.radioStyle) ?? this.radioStyle,
+    ratingStyle: ratingStyle?.call(this.ratingStyle) ?? this.ratingStyle,
     resizableStyles: resizableStyles == null
         ? this.resizableStyles
         : FResizableStyles(resizableStyles(this.resizableStyles)),

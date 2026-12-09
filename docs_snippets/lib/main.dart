@@ -171,6 +171,8 @@ class _AppRouter extends RootStackRouter {
     AutoRoute(path: '/form/picker/separator', page: SeparatedPickerRoute.page),
     AutoRoute(path: '/form/radio/default', page: RadioRoute.page),
     AutoRoute(path: '/form/radio/leading-label', page: LeadingLabelRadioRoute.page),
+    AutoRoute(path: '/form/rating/default', page: RatingRoute.page),
+    AutoRoute(path: '/form/rating/interactive', page: InteractiveRatingRoute.page),
     AutoRoute(path: '/form/select/default', page: SelectRoute.page),
     AutoRoute(path: '/form/select/detailed', page: DetailedSelectRoute.page),
     AutoRoute(path: '/form/select/section', page: SectionSelectRoute.page),

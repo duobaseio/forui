@@ -424,6 +424,13 @@ enum Style {
     <String>['FRadioStyle', 'FLabelStyles'],
     'FRadioStyle radioStyle({\n  required FColors colors,\n  required FStyle style,\n  required bool touch,\n}) {\n  final labels = _labelStyles(style: style);\n  final (padding, indicatorSize) = switch (touch) {\n    true => (const EdgeInsets.all(3), 12.0),\n    false => (const EdgeInsets.all(3), 8.0),\n  };\n  return .new(\n    tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),\n    focusedOutlineStyle: FFocusedOutlineStyle(\n      color: colors.primary,\n      borderRadius: .circular(100),\n    ),\n    padding: padding,\n    borderColor: FVariants(\n      colors.mutedForeground,\n      variants: {\n        [.disabled]: colors.disable(colors.mutedForeground),\n        [.error]: colors.error,\n        [.error.and(.disabled)]: colors.disable(colors.error),\n      },\n    ),\n    borderWidth: style.borderWidth,\n    indicatorSize: indicatorSize,\n    backgroundColor: FVariants(\n      colors.card,\n      variants: {\n        [.disabled]: colors.disable(colors.card),\n      },\n    ),\n    indicatorColor: FVariants(\n      colors.primary,\n      variants: {\n        [.disabled]: colors.disable(colors.primary),\n        [.error]: colors.error,\n        [.error.and(.disabled)]: colors.disable(colors.error),\n      },\n    ),\n    leadingLabelStyle: labels.horizontalLeadingStyle,\n    trailingLabelStyle: labels.horizontalTrailingStyle,\n  );\n}\n',
   ),
+  fratingstyle(
+    'FRatingStyle',
+    null,
+    <String>['rating'],
+    <String>['FRatingStyle'],
+    'FRatingStyle ratingStyle({required FColors colors, required FStyle style}) =>\n    FRatingStyle(\n      iconStyle: FVariants.from(\n        IconThemeData(color: colors.mutedForeground, size: 24),\n        variants: {\n          [.selected]: .delta(color: colors.primary),\n          [.disabled]: const .delta(opacity: 0.5),\n          [.selected.and(.disabled)]: .delta(\n            color: colors.primary,\n            opacity: 0.5,\n          ),\n        },\n      ),\n      focusedOutlineStyle: style.focusedOutlineStyle,\n      spacing: 4,\n    );\n',
+  ),
   frawitemcontentstyle(
     'FRawItemContentStyle',
     null,
