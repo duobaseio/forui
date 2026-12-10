@@ -9,12 +9,19 @@ import { Widget } from '@/components/demo/widget';
 import { CodeSnippet } from '@/components/code-snippet/code-snippet';
 import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
 import defaultSnippet from '@/snippets/examples/form/rating/default.json';
+import decimalSnippet from '@/snippets/examples/form/rating/decimal.json';
 import interactiveSnippet from '@/snippets/examples/form/rating/interactive.json';
+import valueSnippet from '@/snippets/examples/form/rating/value.json';
+import optionsSnippet from '@/snippets/examples/form/rating/options.json';
+import clearSnippet from '@/snippets/examples/form/rating/clear.json';
+import fractionsSnippet from '@/snippets/examples/form/rating/fractions.json';
+import symbolsSnippet from '@/snippets/examples/form/rating/symbols.json';
+import formSnippet from '@/snippets/examples/form/rating/form.json';
 import ratingUsage from '@/snippets/usages/form/rating/rating.json';
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name='form/rating'/>
+    <Widget name="form/rating" />
   </Tab>
   <Tab value="Code">
     <CodeSnippet snippet={defaultSnippet} />
@@ -27,7 +34,7 @@ import ratingUsage from '@/snippets/usages/form/rating/rating.json';
 dart run forui style create rating
 ```
 
-Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles full and half icons.
+Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles the filled portion of each icon.
 Use `FRatingStyle.spacing` to adjust the gap between icons.
 
 ## Usage
@@ -38,17 +45,107 @@ Use `FRatingStyle.spacing` to adjust the gap between icons.
 
 ## Examples
 
-### Interactive Rating
+### Rating with decimal value
 
-Provide `onChange` and update `value` when the user selects a rating. The rating previews under the pointer. Arrow keys
-change the focused rating by one step, and Home and End select the minimum and maximum. To allow half steps, provide
-`halfFilledIcon`.
+Pass any fractional `value` to display a partially filled star.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name='form/rating' variant='interactive'/>
+    <Widget name="form/rating" variant="decimal" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={decimalSnippet} />
+  </Tab>
+</Tabs>
+
+### Value Label
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="value" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={valueSnippet} />
+  </Tab>
+</Tabs>
+
+### Editable Rating
+
+Use `defaultValue` for a rating that manages its own state. To control the rating from a parent, provide `value` and
+update it in `onChange`. Hover to preview a selection or use the arrow keys to adjust the rating when focused.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="interactive" />
   </Tab>
   <Tab value="Code">
     <CodeSnippet snippet={interactiveSnippet} />
+  </Tab>
+</Tabs>
+
+### Size, Color and Count
+
+Set `size` in logical pixels, `color` for the filled symbols and `count` for the number of symbols.
+Use `highlightSelectedOnly` to fill just the selected symbol.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="options" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={optionsSnippet} />
+  </Tab>
+</Tabs>
+
+### Clear Rating
+
+With `allowClear`, select the current value again to reset it to zero.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="clear" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={clearSnippet} />
+  </Tab>
+</Tabs>
+
+### Fractional Selection
+
+`fractions` divides each symbol into selectable steps. For example, `fractions: 4` allows quarter steps.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="fractions" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={fractionsSnippet} />
+  </Tab>
+</Tabs>
+
+### Custom Symbols
+
+Pass `emptyIcon` and `filledIcon` to use the same symbols throughout. Use the corresponding builders for individual
+symbols and `getSymbolLabel` to describe their values to assistive technologies.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="symbols" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={symbolsSnippet} />
+  </Tab>
+</Tabs>
+
+### Forms
+
+Use a Flutter `FormField<double>` to store, save and reset a rating.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="form" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={formSnippet} />
   </Tab>
 </Tabs>

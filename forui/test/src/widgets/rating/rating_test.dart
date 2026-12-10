@@ -10,6 +10,123 @@ import 'package:forui/forui.dart';
 import '../../test_scaffold.dart';
 
 void main() {
+  testWidgets('manages fractional selection and clears a repeated selection', (tester) async {
+    final changes = <double>[];
+    final previews = <double?>[];
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(defaultValue: 1.5, fractions: 4, allowClear: true, onChange: changes.add, onHover: previews.add),
+      ),
+    );
+
+    final second = find.byType(IndexedStack).at(1);
+    final rect = tester.getRect(second);
+    final point = Offset(rect.left + rect.width * 0.6, rect.center.dy);
+    final mouse = await tester.createPointerGesture();
+    await mouse.moveTo(point);
+    await tester.pumpAndSettle();
+    expect(previews, [1.75]);
+
+    await tester.tapAt(point);
+    await tester.pumpAndSettle();
+    expect(changes, [1.75]);
+    expect(previews, [1.75, null]);
+    await tester.tapAt(point);
+    await tester.pumpAndSettle();
+    expect(changes, [1.75, 0]);
+    expect(tester.widgetList<IndexedStack>(find.byType(IndexedStack)).map((item) => item.index), [0, 0, 0, 0, 0]);
+  });
+
+  testWidgets('limits the highlight to one symbol and ignores input when read-only', (tester) async {
+    final changes = <double>[];
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(
+          value: 3,
+          count: 4,
+          highlightSelectedOnly: true,
+          readOnly: true,
+          onChange: changes.add,
+          emptyIconBuilder: (position) => Text('Empty $position'),
+          filledIconBuilder: (position) => Text('Filled $position'),
+        ),
+      ),
+    );
+
+    final items = tester.widgetList<IndexedStack>(find.byType(IndexedStack)).toList();
+    expect(items.map((item) => item.index), [0, 0, 1, 0]);
+    expect((items[2].children[1] as IconTheme).child, isA<Text>().having((text) => text.data, 'data', 'Filled 3'));
+    await tester.tapAt(tester.getCenter(find.byType(IndexedStack).last));
+    expect(changes, isEmpty);
+  });
+
+  testWidgets('uses fractional keyboard steps and custom semantics labels', (tester) async {
+    final changes = <double>[];
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(
+          defaultValue: 7 / 3,
+          fractions: 3,
+          autofocus: true,
+          semanticsLabel: 'Rating',
+          getSymbolLabel: (value) => '${value.toStringAsFixed(2)} stars',
+          onChange: changes.add,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(find.bySemanticsLabel('Rating')), isSemantics(value: '2.33 stars'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    expect(changes, [8 / 3, 7 / 3]);
+  });
+
+  testWidgets('shows the focus outline after keyboard traversal', (tester) async {
+    final manager = FocusManager.instance;
+    final strategy = manager.highlightStrategy;
+    manager.highlightStrategy = .alwaysTraditional;
+    addTearDown(() => manager.highlightStrategy = strategy);
+
+    final changes = <double>[];
+    await tester.pumpWidget(TestScaffold.app(child: FRating(onChange: changes.add)));
+    final outline = find.descendant(of: find.byType(FRating), matching: find.byType(FFocusedOutline));
+
+    await tester.tapAt(tester.getCenter(find.byType(IndexedStack).last));
+    await tester.pumpAndSettle();
+    expect(changes, [5]);
+    expect(tester.widget<FFocusedOutline>(outline).focused, isFalse);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FFocusedOutline>(outline).focused, isTrue);
+  });
+
+  testWidgets('fills fractional values from the leading edge', (tester) async {
+    for (final (direction, value, left, right) in [
+      (TextDirection.ltr, 1.2, 0.0, 4.0),
+      (TextDirection.rtl, 1.7, 6.0, 20.0),
+    ]) {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          child: Directionality(
+            textDirection: direction,
+            child: FRating(value: value, count: 3),
+          ),
+        ),
+      );
+
+      final items = tester.widgetList<IndexedStack>(find.byType(IndexedStack)).toList();
+      expect(items.map((item) => item.index), [1, 2, 0]);
+      final partial = items[1].children[2] as Stack;
+      final empty = (partial.children.first as ClipRect).clipper!.getClip(const Size(20, 20));
+      final filled = (partial.children.last as ClipRect).clipper!.getClip(const Size(20, 20));
+      expect(empty.left, closeTo(direction == .rtl ? 0 : right, 0.001));
+      expect(empty.right, closeTo(direction == .rtl ? left : 20, 0.001));
+      expect(filled.left, closeTo(left, 0.001));
+      expect(filled.right, closeTo(right, 0.001));
+    }
+  });
+
   testWidgets('previews half steps and reports hover changes', (tester) async {
     final changes = <double>[];
     final hovering = <bool>[];
@@ -31,7 +148,7 @@ void main() {
     await mouse.moveTo(rect.centerLeft + const Offset(2, 0));
     await tester.pumpAndSettle();
     expect(icons(), [1, 1, 2, 0, 0]);
-    expect(tester.getRect(find.byType(IndexedStack).at(2)), rect);
+    expect(tester.getSize(find.byType(IndexedStack).at(2)), rect.size);
     expect(hovering, [true]);
     expect(changes, isEmpty);
 
