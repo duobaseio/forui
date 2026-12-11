@@ -1,3 +1,9 @@
+## Unreleased
+
+### `FRating`
+* Add `FRating` for displaying and selecting ratings.
+
+
 ## 0.28.1
 
 ### `FAutocomplete`

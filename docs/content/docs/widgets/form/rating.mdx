@@ -1,0 +1,152 @@
+---
+title: Rating
+description: Display or select a rating using a row of icons.
+apiReference: https://pub.dev/documentation/forui/latest/forui.widgets.rating/
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Widget } from '@/components/demo/widget';
+import { CodeSnippet } from '@/components/code-snippet/code-snippet';
+import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
+import defaultSnippet from '@/snippets/examples/form/rating/default.json';
+import fractionalValueSnippet from '@/snippets/examples/form/rating/fractional-value.json';
+import interactiveSnippet from '@/snippets/examples/form/rating/interactive.json';
+import valueSnippet from '@/snippets/examples/form/rating/value.json';
+import optionsSnippet from '@/snippets/examples/form/rating/options.json';
+import clearSnippet from '@/snippets/examples/form/rating/clear.json';
+import fractionsSnippet from '@/snippets/examples/form/rating/fractions.json';
+import symbolsSnippet from '@/snippets/examples/form/rating/symbols.json';
+import formSnippet from '@/snippets/examples/form/rating/form.json';
+import ratingUsage from '@/snippets/usages/form/rating/rating.json';
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={defaultSnippet} />
+  </Tab>
+</Tabs>
+
+## CLI
+
+```shell copy
+dart run forui style create rating
+```
+
+Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles the filled portion of each icon.
+Use `FRatingStyle.spacing` to adjust the gap between icons.
+
+## Usage
+
+### `FRating(...)`
+
+<UsageSnippet usage={ratingUsage} />
+
+## Examples
+
+### Fractional Rating
+
+Pass a fractional value through `control: .lifted(value: ...)` to display a partially filled icon.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="fractional-value" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={fractionalValueSnippet} />
+  </Tab>
+</Tabs>
+
+### Value Label
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="value" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={valueSnippet} />
+  </Tab>
+</Tabs>
+
+### Editable Rating
+
+Use `control: .managed(initial: ...)` to let the widget manage its rating. Use
+`control: .lifted(value: ..., onChange: ...)` to store the rating in the parent and update it from `onChange`.
+Hover to preview a selection or use the arrow keys to adjust the rating when focused.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="interactive" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={interactiveSnippet} />
+  </Tab>
+</Tabs>
+
+### Size and Count
+
+Choose a `size` variant and set `count` for the number of icons. Use `FRatingStyle.iconStyle` to change their colors.
+Use `fillSelectedOnly` to fill just the selected icon.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="options" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={optionsSnippet} />
+  </Tab>
+</Tabs>
+
+### Clear Rating
+
+With `clearable`, select the current value again to reset it to zero.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="clear" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={clearSnippet} />
+  </Tab>
+</Tabs>
+
+### Fractional Selection
+
+`divisions` sets the number of selectable steps per icon. For example, `divisions: 4` allows quarter steps.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="fractions" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={fractionsSnippet} />
+  </Tab>
+</Tabs>
+
+### Custom Icons
+
+Pass `emptyIcon` and `filledIcon` to use the same icons throughout. Use the corresponding builders for individual
+icons and `semanticValueFormatterCallback` to describe their values to assistive technologies.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="symbols" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={symbolsSnippet} />
+  </Tab>
+</Tabs>
+
+### Forms
+
+Use a Flutter `FormField<double>` to store, save and reset a rating.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="form" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={formSnippet} />
+  </Tab>
+</Tabs>

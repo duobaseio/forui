@@ -424,6 +424,20 @@ enum Style {
     <String>['FRadioStyle', 'FLabelStyles'],
     'FRadioStyle radioStyle({\n  required FColors colors,\n  required FStyle style,\n  required bool touch,\n}) {\n  final labels = _labelStyles(style: style);\n  final (padding, indicatorSize) = switch (touch) {\n    true => (const EdgeInsets.all(3), 12.0),\n    false => (const EdgeInsets.all(3), 8.0),\n  };\n  return .new(\n    tappableStyle: style.tappableStyle.copyWith(motion: FTappableMotion.none),\n    focusedOutlineStyle: FFocusedOutlineStyle(\n      color: colors.primary,\n      borderRadius: .circular(100),\n    ),\n    padding: padding,\n    borderColor: FVariants(\n      colors.mutedForeground,\n      variants: {\n        [.disabled]: colors.disable(colors.mutedForeground),\n        [.error]: colors.error,\n        [.error.and(.disabled)]: colors.disable(colors.error),\n      },\n    ),\n    borderWidth: style.borderWidth,\n    indicatorSize: indicatorSize,\n    backgroundColor: FVariants(\n      colors.card,\n      variants: {\n        [.disabled]: colors.disable(colors.card),\n      },\n    ),\n    indicatorColor: FVariants(\n      colors.primary,\n      variants: {\n        [.disabled]: colors.disable(colors.primary),\n        [.error]: colors.error,\n        [.error.and(.disabled)]: colors.disable(colors.error),\n      },\n    ),\n    leadingLabelStyle: labels.horizontalLeadingStyle,\n    trailingLabelStyle: labels.horizontalTrailingStyle,\n  );\n}\n',
   ),
+  fratingstyle(
+    'FRatingStyle',
+    null,
+    <String>['rating'],
+    <String>['FRatingStyle'],
+    'FRatingStyle ratingStyle({\n  required FColors colors,\n  required FStyle style,\n  double iconSize = 18,\n}) => FRatingStyle(\n  iconStyle: FVariants.from(\n    IconThemeData(color: colors.mutedForeground, size: iconSize),\n    variants: {\n      [.selected]: .delta(color: colors.primary),\n      [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),\n      [.selected.and(.disabled)]: .delta(color: colors.disable(colors.primary)),\n    },\n  ),\n  focusedOutlineStyle: style.focusedOutlineStyle,\n  spacing: 0,\n);\n',
+  ),
+  fratingstyles(
+    'FRatingStyles',
+    'FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta>',
+    <String>['ratings'],
+    <String>['FRatingStyles', 'FRatingStyle'],
+    'FRatingStyles ratingStyles({required FColors colors, required FStyle style}) {\n  final medium = _ratingStyle(colors: colors, style: style);\n  return FRatingStyles(\n    FVariants(\n      medium,\n      variants: {\n        [.xs]: _ratingStyle(colors: colors, style: style, iconSize: 14),\n        [.sm]: _ratingStyle(colors: colors, style: style, iconSize: 16),\n        [.md]: medium,\n        [.lg]: _ratingStyle(colors: colors, style: style, iconSize: 24),\n        [.xl]: _ratingStyle(colors: colors, style: style, iconSize: 32),\n      },\n    ),\n  );\n}\n',
+  ),
   frawitemcontentstyle(
     'FRawItemContentStyle',
     null,

@@ -364,6 +364,16 @@ final class FThemeData._({
   /// ```
   @override required final FRadioStyle radioStyle,
 
+  /// The rating style.
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create rating
+  /// ```
+  @override required final FRatingStyles ratingStyles,
+
   /// The resizable styles.
   ///
   /// ## CLI
@@ -587,6 +597,7 @@ final class FThemeData._({
     FPopoverMenuStyle? popoverMenuStyle,
     FProgressStyle? progressStyle,
     FRadioStyle? radioStyle,
+    FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta>? ratingStyles,
     FVariants<
       FResizableAxisVariantConstraint,
       FResizableAxisVariant,
@@ -703,6 +714,9 @@ final class FThemeData._({
           .inherit(colors: colors, style: style, typography: typography, hapticFeedback: hapticFeedback, touch: touch),
       progressStyle: progressStyle ?? .inherit(colors: colors, style: style),
       radioStyle: radioStyle ?? .inherit(colors: colors, style: style, touch: touch),
+      ratingStyles: ratingStyles == null
+          ? FRatingStyles.inherit(colors: colors, style: style)
+          : FRatingStyles(ratingStyles),
       resizableStyles: resizableStyles == null
           ? FResizableStyles.inherit(colors: colors, icons: icons, style: style, hapticFeedback: hapticFeedback)
           : FResizableStyles(resizableStyles),
@@ -846,6 +860,13 @@ final class FThemeData._({
     popoverMenuStyle: a.popoverMenuStyle.lerp(b.popoverMenuStyle, t),
     progressStyle: a.progressStyle.lerp(b.progressStyle, t),
     radioStyle: a.radioStyle.lerp(b.radioStyle, t),
+    ratingStyles: FVariants.lerpWhereUsing(
+      a.ratingStyles,
+      b.ratingStyles,
+      t,
+      (a, b, t) => a!.lerp(b!, t),
+      (base, variants) => FRatingStyles(.raw(base, variants)),
+    ),
     resizableStyles: FVariants.lerpWhereUsing(
       a.resizableStyles,
       b.resizableStyles,
@@ -1383,6 +1404,7 @@ final class FThemeData._({
     FPopoverMenuStyleDelta? popoverMenuStyle,
     FProgressStyleDelta? progressStyle,
     FRadioStyleDelta? radioStyle,
+    FVariantsDelta<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta>? ratingStyles,
     FVariantsDelta<
       FResizableAxisVariantConstraint,
       FResizableAxisVariant,
@@ -1453,6 +1475,7 @@ final class FThemeData._({
     popoverMenuStyle: popoverMenuStyle?.call(this.popoverMenuStyle) ?? this.popoverMenuStyle,
     progressStyle: progressStyle?.call(this.progressStyle) ?? this.progressStyle,
     radioStyle: radioStyle?.call(this.radioStyle) ?? this.radioStyle,
+    ratingStyles: ratingStyles == null ? this.ratingStyles : FRatingStyles(ratingStyles(this.ratingStyles)),
     resizableStyles: resizableStyles == null
         ? this.resizableStyles
         : FResizableStyles(resizableStyles(this.resizableStyles)),
