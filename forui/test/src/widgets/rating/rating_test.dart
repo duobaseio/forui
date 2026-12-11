@@ -10,12 +10,35 @@ import 'package:forui/forui.dart';
 import '../../test_scaffold.dart';
 
 void main() {
+  testWidgets('resolves icon size and colors from the theme', (tester) async {
+    final theme = FTheme.neutral.light.desktop;
+    await tester.pumpWidget(
+      TestScaffold.app(
+        theme: theme,
+        child: const FRating(control: .lifted(value: 1), size: .xl),
+      ),
+    );
+
+    final first = tester.widget<IndexedStack>(find.byType(IndexedStack).first);
+    final empty = first.children[0] as IconTheme;
+    final filled = first.children[1] as IconTheme;
+    expect(empty.data.color, theme.colors.mutedForeground);
+    expect(filled.data.color, theme.colors.primary);
+    expect(empty.data.size, 32);
+    expect(filled.data.size, 32);
+  });
+
   testWidgets('manages fractional selection and clears a repeated selection', (tester) async {
     final changes = <double>[];
     final previews = <double?>[];
     await tester.pumpWidget(
       TestScaffold.app(
-        child: FRating(defaultValue: 1.5, fractions: 4, allowClear: true, onChange: changes.add, onHover: previews.add),
+        child: FRating(
+          control: .managed(initial: 1.5, onChange: changes.add),
+          divisions: 4,
+          clearable: true,
+          onPreviewChange: previews.add,
+        ),
       ),
     );
 
@@ -42,11 +65,10 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          value: 3,
+          control: .lifted(value: 3, onChange: changes.add),
           count: 4,
-          highlightSelectedOnly: true,
+          fillSelectedOnly: true,
           readOnly: true,
-          onChange: changes.add,
           emptyIconBuilder: (position) => Text('Empty $position'),
           filledIconBuilder: (position) => Text('Filled $position'),
         ),
@@ -65,12 +87,11 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          defaultValue: 7 / 3,
-          fractions: 3,
+          control: .managed(initial: 7 / 3, onChange: changes.add),
+          divisions: 3,
           autofocus: true,
           semanticsLabel: 'Rating',
-          getSymbolLabel: (value) => '${value.toStringAsFixed(2)} stars',
-          onChange: changes.add,
+          semanticValueFormatterCallback: (value) => '${value.toStringAsFixed(2)} stars',
         ),
       ),
     );
@@ -88,7 +109,11 @@ void main() {
     addTearDown(() => manager.highlightStrategy = strategy);
 
     final changes = <double>[];
-    await tester.pumpWidget(TestScaffold.app(child: FRating(onChange: changes.add)));
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(control: .managed(onChange: changes.add)),
+      ),
+    );
     final outline = find.descendant(of: find.byType(FRating), matching: find.byType(FFocusedOutline));
 
     await tester.tapAt(tester.getCenter(find.byType(IndexedStack).last));
@@ -110,7 +135,7 @@ void main() {
         TestScaffold.app(
           child: Directionality(
             textDirection: direction,
-            child: FRating(value: value, count: 3),
+            child: FRating(control: .lifted(value: value), count: 3),
           ),
         ),
       );
@@ -133,9 +158,8 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          value: 1,
+          control: .lifted(value: 1, onChange: changes.add),
           halfFilledIcon: const Icon(FLucideIcons.starHalf, size: 34),
-          onChange: changes.add,
           onHoverChange: hovering.add,
         ),
       ),
@@ -176,11 +200,10 @@ void main() {
         child: Directionality(
           textDirection: .rtl,
           child: FRating(
-            value: 1.5,
+            control: .lifted(value: 1.5, onChange: changes.add),
             focusNode: focus,
             autofocus: true,
             halfFilledIcon: const Icon(FLucideIcons.starHalf),
-            onChange: changes.add,
           ),
         ),
       ),
@@ -201,7 +224,10 @@ void main() {
   testWidgets('clears preview and blocks input when disabled', (tester) async {
     final changes = <double>[];
     Widget app({required bool enabled}) => TestScaffold.app(
-      child: FRating(value: 2, enabled: enabled, onChange: changes.add),
+      child: FRating(
+        control: .lifted(value: 2, onChange: changes.add),
+        enabled: enabled,
+      ),
     );
 
     await tester.pumpWidget(app(enabled: true));
@@ -226,9 +252,8 @@ void main() {
         child: FRating(
           semanticsLabel: 'Rating',
           count: 3,
-          value: 3,
+          control: .lifted(value: 3, onChange: changes.add),
           halfFilledIcon: const Icon(FLucideIcons.starHalf),
-          onChange: changes.add,
         ),
       ),
     );

@@ -10,18 +10,17 @@ final rating = FRating(
   autofocus: false,
   focusNode: null,
   onFocusChange: (focused) {},
-  getSymbolLabel: (value) => '$value stars',
+  semanticValueFormatterCallback: (value) => '$value stars',
   // {@endcategory}
   // {@category "Core"}
   count: 5,
-  fractions: 2,
+  divisions: 2,
   enabled: true,
   readOnly: false,
-  allowClear: true,
-  highlightSelectedOnly: false,
-  size: 20,
-  color: const Color(0xFFFAB005),
-  onHover: (rating) {},
+  clearable: true,
+  fillSelectedOnly: false,
+  size: .lg,
+  onPreviewChange: (rating) {},
   onHoverChange: (hovered) {},
   style: const .delta(spacing: 8),
   filledIcon: const Icon(FLucideIcons.star),
@@ -31,14 +30,12 @@ final rating = FRating(
   filledIconBuilder: null,
   // {@endcategory}
   // {@category "Control"}
-  value: 2.5,
-  defaultValue: 0,
-  onChange: (rating) {},
+  control: .managed(initial: 2.5, onChange: (rating) {}),
   // {@endcategory}
 );
 
-// {@category "Control" "Managed"}
-final managed = FRating(defaultValue: 2.5, onChange: (rating) {});
+// {@category "Control" ".managed()"}
+final managed = FRating(control: .managed(initial: 2.5, onChange: (rating) {}));
 
-// {@category "Control" "Controlled"}
-final controlled = FRating(value: 2.5, onChange: (rating) {});
+// {@category "Control" ".lifted()"}
+final lifted = FRating(control: .lifted(value: 2.5, onChange: (rating) {}));

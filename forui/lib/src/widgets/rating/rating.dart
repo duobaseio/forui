@@ -7,49 +7,82 @@ import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
 import 'package:forui/forui.dart';
+import 'package:forui/src/foundation/annotations.dart';
+import 'package:forui/src/theme/variant.dart';
 
+@Variants('FRatingSize', {
+  'xs': (1, 'The extra small rating size.'),
+  'sm': (1, 'The small rating size.'),
+  'md': (1, 'The medium (default) rating size.'),
+  'lg': (1, 'The large rating size.'),
+  'xl': (1, 'The extra large rating size.'),
+})
 part 'rating.design.dart';
+
+/// Defines where an [FRating] stores its value.
+sealed class FRatingControl with Diagnosticable {
+  /// Stores the rating in the widget, starting from [initial].
+  const factory managed({double initial, ValueChanged<double>? onChange}) = _Managed;
+
+  /// Stores the rating in the parent and reports updates through [onChange].
+  ///
+  /// Omitting [onChange] allows the rating to be displayed without accepting input.
+  const factory lifted({required double value, ValueChanged<double>? onChange}) = _Lifted;
+
+  final double _initial;
+  final ValueChanged<double>? _onChange;
+
+  const new _(this._initial, this._onChange)
+    : assert(0 <= _initial && _initial < double.infinity, 'Rating values must be finite and non-negative.');
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty(this is _Managed ? 'initial' : 'value', _initial))
+      ..add(ObjectFlagProperty.has('onChange', _onChange));
+  }
+}
+
+class _Managed extends FRatingControl {
+  const new({double initial = 0, ValueChanged<double>? onChange}) : super._(initial, onChange);
+}
+
+class _Lifted extends FRatingControl {
+  const new({required double value, ValueChanged<double>? onChange}) : super._(value, onChange);
+}
 
 /// Displays a rating as a row of icons and optionally lets the user change it.
 ///
 /// See https://forui.dev/docs/widgets/form/rating for working examples.
 class FRating extends StatefulWidget {
-  /// The controlled rating, between zero and [count]. A null value lets this widget manage the rating.
+  /// The control that manages the rating. Defaults to [FRatingControl.managed].
   ///
-  /// Fractional values partially fill an icon.
-  final double? value;
-
-  /// The initial rating when [value] is null. Defaults to zero.
-  final double defaultValue;
+  /// Fractional values partially fill an icon. Values above [count] are clamped for display.
+  final FRatingControl control;
 
   /// The number of rating icons. Defaults to 5.
   final int count;
 
-  /// Called when the user selects a different rating.
-  final ValueChanged<double>? onChange;
-
   /// The number of selectable steps per icon. Defaults to one, or two when [halfFilledIcon] is provided.
-  final int fractions;
+  final int divisions;
 
   /// Whether this rating only displays a value. Defaults to false.
   final bool readOnly;
 
   /// Whether selecting the current rating again clears it to zero. Defaults to false.
-  final bool allowClear;
+  final bool clearable;
 
   /// Whether to highlight only the icon at the current rating. Defaults to false.
-  final bool highlightSelectedOnly;
+  final bool fillSelectedOnly;
 
-  /// The icon size in logical pixels. Defaults to the size specified by [style].
-  final double? size;
-
-  /// The color of filled symbols. Defaults to the color specified by [style].
-  final Color? color;
+  /// The rating size. Defaults to [FRatingSizeVariant.md].
+  final FRatingSizeVariant size;
 
   /// Whether the rating accepts input. Defaults to true.
   final bool enabled;
 
-  /// The style. Defaults to [FThemeData.ratingStyle].
+  /// The style. Defaults to [FThemeData.ratingStyles].
   ///
   /// To modify the current style, pass `style: .delta(...)`.
   final FRatingStyleDelta style;
@@ -70,10 +103,10 @@ class FRating extends StatefulWidget {
   final Widget Function(int position)? filledIconBuilder;
 
   /// Formats a rating for assistive technologies.
-  final String Function(double value)? getSymbolLabel;
+  final String Function(double value)? semanticValueFormatterCallback;
 
   /// Called when the preview changes. Receives null when the preview ends.
-  final ValueChanged<double?>? onHover;
+  final ValueChanged<double?>? onPreviewChange;
 
   /// {@macro forui.foundation.doc_templates.semanticsLabel}
   final String? semanticsLabel;
@@ -93,27 +126,24 @@ class FRating extends StatefulWidget {
   /// Creates a [FRating].
   ///
   /// ## Contract
-  /// Throws [AssertionError] if [count], [fractions], or [size] is invalid, or a rating is outside zero to [count].
+  /// Throws [AssertionError] if [count] or [divisions] is not positive.
   const new({
-    this.value,
-    this.defaultValue = 0,
+    this.control = const .managed(),
     this.count = 5,
-    int? fractions,
-    this.onChange,
-    this.onHover,
+    int? divisions,
+    this.onPreviewChange,
     this.enabled = true,
     this.readOnly = false,
-    this.allowClear = false,
-    this.highlightSelectedOnly = false,
-    this.size,
-    this.color,
+    this.clearable = false,
+    this.fillSelectedOnly = false,
+    this.size = .md,
     this.style = const .context(),
     this.filledIcon = const _RatingStar(true),
     this.emptyIcon = const _RatingStar(false),
     this.halfFilledIcon,
     this.emptyIconBuilder,
     this.filledIconBuilder,
-    this.getSymbolLabel,
+    this.semanticValueFormatterCallback,
     this.semanticsLabel,
     this.autofocus = false,
     this.focusNode,
@@ -121,11 +151,8 @@ class FRating extends StatefulWidget {
     this.onHoverChange,
     super.key,
   }) : assert(count > 0, 'count must be positive'),
-       assert(fractions == null || fractions > 0, 'fractions must be positive'),
-       assert(size == null || (0 < size && size < double.infinity), 'size must be finite and positive'),
-       assert(value == null || (0 <= value && value <= count), 'value must be between zero and count'),
-       assert(0 <= defaultValue && defaultValue <= count, 'defaultValue must be between zero and count'),
-       fractions = fractions ?? (halfFilledIcon == null ? 1 : 2);
+       assert(divisions == null || divisions > 0, 'divisions must be positive'),
+       divisions = divisions ?? (halfFilledIcon == null ? 1 : 2);
 
   @override
   State<FRating> createState() => _FRatingState();
@@ -134,22 +161,19 @@ class FRating extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DoubleProperty('value', value))
-      ..add(DoubleProperty('defaultValue', defaultValue))
+      ..add(DiagnosticsProperty('control', control))
       ..add(IntProperty('count', count))
-      ..add(IntProperty('fractions', fractions))
-      ..add(ObjectFlagProperty.has('onChange', onChange))
-      ..add(ObjectFlagProperty.has('onHover', onHover))
+      ..add(IntProperty('divisions', divisions))
+      ..add(ObjectFlagProperty.has('onPreviewChange', onPreviewChange))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read-only'))
-      ..add(FlagProperty('allowClear', value: allowClear, ifTrue: 'allows clearing'))
-      ..add(FlagProperty('highlightSelectedOnly', value: highlightSelectedOnly, ifTrue: 'highlights selected only'))
-      ..add(DoubleProperty('size', size))
-      ..add(ColorProperty('color', color))
+      ..add(FlagProperty('clearable', value: clearable, ifTrue: 'allows clearing'))
+      ..add(FlagProperty('fillSelectedOnly', value: fillSelectedOnly, ifTrue: 'highlights selected only'))
+      ..add(DiagnosticsProperty('size', size))
       ..add(DiagnosticsProperty('style', style))
       ..add(ObjectFlagProperty.has('emptyIconBuilder', emptyIconBuilder))
       ..add(ObjectFlagProperty.has('filledIconBuilder', filledIconBuilder))
-      ..add(ObjectFlagProperty.has('getSymbolLabel', getSymbolLabel))
+      ..add(ObjectFlagProperty.has('semanticValueFormatterCallback', semanticValueFormatterCallback))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
@@ -162,23 +186,30 @@ class _FRatingState extends State<FRating> {
   late double _value;
   double? _preview;
 
-  double get _rating => (widget.value ?? _value).clamp(0, widget.count.toDouble());
+  double get _rating => (switch (widget.control) {
+    _Lifted(:final _initial) => _initial,
+    _Managed() => _value,
+  }).clamp(0, widget.count.toDouble());
 
-  bool get _interactive => widget.enabled && !widget.readOnly && (widget.value == null || widget.onChange != null);
+  bool get _interactive =>
+      widget.enabled && !widget.readOnly && (widget.control is _Managed || widget.control._onChange != null);
 
   @override
   void initState() {
     super.initState();
-    _value = widget.defaultValue;
+    _value = widget.control._initial;
   }
 
   @override
   void didUpdateWidget(covariant FRating oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value == null) {
-      _value = (oldWidget.value ?? _value).clamp(0, widget.count.toDouble());
+    if (widget.control is _Managed) {
+      if (oldWidget.control case _Lifted(:final _initial)) {
+        _value = _initial;
+      }
+      _value = _value.clamp(0, widget.count.toDouble());
     }
-    if (!_interactive || oldWidget.count != widget.count || oldWidget.fractions != widget.fractions) {
+    if (!_interactive || oldWidget.count != widget.count || oldWidget.divisions != widget.divisions) {
       _preview = null;
     }
   }
@@ -187,43 +218,43 @@ class _FRatingState extends State<FRating> {
     final changed = value != _rating;
     _showPreview(null);
     if (changed) {
-      if (widget.value == null) {
+      if (widget.control is _Managed) {
         setState(() => _value = value);
       }
-      widget.onChange?.call(value);
+      widget.control._onChange?.call(value);
     }
   }
 
   void _select(double value) {
-    final currentStep = (_rating * widget.fractions).round() / widget.fractions;
-    _change(widget.allowClear && value == currentStep ? 0 : value);
+    final currentStep = (_rating * widget.divisions).round() / widget.divisions;
+    _change(widget.clearable && value == currentStep ? 0 : value);
   }
 
   void _showPreview(double? value) {
     if (_preview != value) {
       setState(() => _preview = value);
-      widget.onHover?.call(value);
+      widget.onPreviewChange?.call(value);
     }
   }
 
   double _adjacent(double value, {required bool increase}) {
-    final fractions = widget.fractions;
-    final steps = value * fractions;
+    final divisions = widget.divisions;
+    final steps = value * divisions;
     final rounded = steps.round();
-    final aligned = rounded / fractions == value;
+    final aligned = rounded / divisions == value;
     if (increase) {
-      return ((aligned ? rounded : steps.floor()) + 1) / fractions;
+      return ((aligned ? rounded : steps.floor()) + 1) / divisions;
     }
-    return ((aligned ? rounded : steps.ceil()) - 1) / fractions;
+    return ((aligned ? rounded : steps.ceil()) - 1) / divisions;
   }
 
   @override
   Widget build(BuildContext context) {
     final interactive = _interactive;
     final rtl = Directionality.of(context) == .rtl;
-    final style = widget.style(context.theme.ratingStyle);
+    final style = widget.style(context.theme.ratingStyles.resolve({widget.size, context.platformVariant}));
     final animate = context.accessibility.motion == .all;
-    final fractions = widget.fractions;
+    final divisions = widget.divisions;
     final value = _rating;
     final increased = _adjacent(value, increase: true);
     final decreased = _adjacent(value, increase: false);
@@ -232,13 +263,11 @@ class _FRatingState extends State<FRating> {
     final fraction = displayed - whole;
     final target = displayed.ceil() - 1;
     final variants = {if (!widget.enabled) FTappableVariant.disabled};
-    final emptyTheme = style.iconStyle.resolve(variants).copyWith(size: widget.size);
-    final filledTheme = style.iconStyle
-        .resolve({...variants, FTappableVariant.selected})
-        .copyWith(color: widget.color, size: widget.size);
+    final emptyTheme = style.iconStyle.resolve(variants);
+    final filledTheme = style.iconStyle.resolve({...variants, FTappableVariant.selected});
     final half = widget.halfFilledIcon == null ? null : IconTheme(data: filledTheme, child: widget.halfFilledIcon!);
 
-    String describe(double value) => widget.getSymbolLabel?.call(value) ?? '$value / ${widget.count}';
+    String describe(double value) => widget.semanticValueFormatterCallback?.call(value) ?? '$value / ${widget.count}';
 
     Widget item(int index) {
       final position = index + 1;
@@ -254,12 +283,12 @@ class _FRatingState extends State<FRating> {
                 ClipRect(clipper: _RatingFillClip(fraction, rtl), child: filled),
               ],
             );
-      final selected = index < whole && (!widget.highlightSelectedOnly || index == target);
+      final selected = index < whole && (!widget.fillSelectedOnly || index == target);
 
       return _RatingItem(
         position: position,
         rtl: rtl,
-        fractions: fractions,
+        divisions: divisions,
         spacing: position < widget.count ? style.spacing : 0,
         onPreview: _showPreview,
         onChange: interactive ? _select : null,
@@ -303,7 +332,7 @@ class _FRatingState extends State<FRating> {
             LogicalKeyboardKey.arrowDown => _adjacent(_rating, increase: false),
             LogicalKeyboardKey.home => 0.0,
             LogicalKeyboardKey.end => widget.count.toDouble(),
-            LogicalKeyboardKey.enter || LogicalKeyboardKey.space when widget.allowClear => 0.0,
+            LogicalKeyboardKey.enter || LogicalKeyboardKey.space when widget.clearable => 0.0,
             _ => null,
           };
           if (next == null) {
@@ -339,7 +368,7 @@ class _FRatingState extends State<FRating> {
 class const _RatingItem({
   required final int position,
   required final bool rtl,
-  required final int fractions,
+  required final int divisions,
   required final double spacing,
   required final ValueChanged<double> onPreview,
   required final ValueChanged<double>? onChange,
@@ -365,8 +394,8 @@ class const _RatingItem({
               double rating(Offset offset) {
                 final fromStart = rtl ? constraints.maxWidth - offset.dx : offset.dx;
                 final width = constraints.maxWidth - spacing;
-                final step = width <= 0 ? fractions : (fromStart / width * fractions).floor() + 1;
-                return ((position - 1) * fractions + step.clamp(1, fractions)) / fractions;
+                final step = width <= 0 ? divisions : (fromStart / width * divisions).floor() + 1;
+                return ((position - 1) * divisions + step.clamp(1, divisions)) / divisions;
               }
 
               return MouseRegion(
@@ -392,7 +421,7 @@ class const _RatingItem({
     properties
       ..add(IntProperty('position', position))
       ..add(FlagProperty('rtl', value: rtl, ifTrue: 'RTL'))
-      ..add(IntProperty('fractions', fractions))
+      ..add(IntProperty('divisions', divisions))
       ..add(DoubleProperty('spacing', spacing))
       ..add(ObjectFlagProperty.has('onPreview', onPreview))
       ..add(ObjectFlagProperty.has('onChange', onChange));
@@ -483,19 +512,38 @@ class FRatingStyle({
   this : assert(0 <= spacing && spacing < double.infinity, 'spacing must be finite and non-negative');
 
   /// Creates an [FRatingStyle] that inherits from the given theme.
-  new inherit({required FColors colors, required FStyle style})
+  new inherit({required FColors colors, required FStyle style, double iconSize = 18})
     : this(
         iconStyle: FVariants.from(
-          IconThemeData(
-            color: colors.brightness == .light ? const Color(0xFFD4D4D4) : colors.mutedForeground,
-            size: 18,
-          ),
+          IconThemeData(color: colors.mutedForeground, size: iconSize),
           variants: {
-            [.selected]: const .delta(color: Color(0xFFFAB005)),
-            [.disabled]: const .delta(opacity: 0.5),
-            [.selected.and(.disabled)]: const .delta(color: Color(0xFFFAB005), opacity: 0.5),
+            [.selected]: .delta(color: colors.primary),
+            [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+            [.selected.and(.disabled)]: .delta(color: colors.disable(colors.primary)),
           },
         ),
         focusedOutlineStyle: style.focusedOutlineStyle,
       );
+}
+
+/// The size styles of an [FRating].
+extension type FRatingStyles(
+  FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> _,
+) implements FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> {
+  /// Creates rating styles that inherit their properties from the theme.
+  factory inherit({required FColors colors, required FStyle style}) {
+    final medium = FRatingStyle.inherit(colors: colors, style: style);
+    return FRatingStyles(
+      FVariants(
+        medium,
+        variants: {
+          [.xs]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 14),
+          [.sm]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 16),
+          [.md]: medium,
+          [.lg]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 24),
+          [.xl]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 32),
+        },
+      ),
+    );
+  }
 }

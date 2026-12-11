@@ -172,7 +172,7 @@ class _AppRouter extends RootStackRouter {
     AutoRoute(path: '/form/radio/default', page: RadioRoute.page),
     AutoRoute(path: '/form/radio/leading-label', page: LeadingLabelRadioRoute.page),
     AutoRoute(path: '/form/rating/default', page: RatingRoute.page),
-    AutoRoute(path: '/form/rating/decimal', page: DecimalRatingRoute.page),
+    AutoRoute(path: '/form/rating/fractional-value', page: FractionalValueRatingRoute.page),
     AutoRoute(path: '/form/rating/value', page: ValueRatingRoute.page),
     AutoRoute(path: '/form/rating/interactive', page: InteractiveRatingRoute.page),
     AutoRoute(path: '/form/rating/options', page: RatingOptionsRoute.page),

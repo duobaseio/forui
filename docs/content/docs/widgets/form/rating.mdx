@@ -9,7 +9,7 @@ import { Widget } from '@/components/demo/widget';
 import { CodeSnippet } from '@/components/code-snippet/code-snippet';
 import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
 import defaultSnippet from '@/snippets/examples/form/rating/default.json';
-import decimalSnippet from '@/snippets/examples/form/rating/decimal.json';
+import fractionalValueSnippet from '@/snippets/examples/form/rating/fractional-value.json';
 import interactiveSnippet from '@/snippets/examples/form/rating/interactive.json';
 import valueSnippet from '@/snippets/examples/form/rating/value.json';
 import optionsSnippet from '@/snippets/examples/form/rating/options.json';
@@ -45,16 +45,16 @@ Use `FRatingStyle.spacing` to adjust the gap between icons.
 
 ## Examples
 
-### Rating with decimal value
+### Fractional Rating
 
-Pass any fractional `value` to display a partially filled star.
+Pass a fractional value through `control: .lifted(value: ...)` to display a partially filled icon.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="decimal" />
+    <Widget name="form/rating" variant="fractional-value" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={decimalSnippet} />
+    <CodeSnippet snippet={fractionalValueSnippet} />
   </Tab>
 </Tabs>
 
@@ -71,8 +71,9 @@ Pass any fractional `value` to display a partially filled star.
 
 ### Editable Rating
 
-Use `defaultValue` for a rating that manages its own state. To control the rating from a parent, provide `value` and
-update it in `onChange`. Hover to preview a selection or use the arrow keys to adjust the rating when focused.
+Use `control: .managed(initial: ...)` to let the widget manage its rating. Use
+`control: .lifted(value: ..., onChange: ...)` to store the rating in the parent and update it from `onChange`.
+Hover to preview a selection or use the arrow keys to adjust the rating when focused.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
@@ -83,10 +84,10 @@ update it in `onChange`. Hover to preview a selection or use the arrow keys to a
   </Tab>
 </Tabs>
 
-### Size, Color and Count
+### Size and Count
 
-Set `size` in logical pixels, `color` for the filled symbols and `count` for the number of symbols.
-Use `highlightSelectedOnly` to fill just the selected symbol.
+Choose a `size` variant and set `count` for the number of icons. Use `FRatingStyle.iconStyle` to change their colors.
+Use `fillSelectedOnly` to fill just the selected icon.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
@@ -99,7 +100,7 @@ Use `highlightSelectedOnly` to fill just the selected symbol.
 
 ### Clear Rating
 
-With `allowClear`, select the current value again to reset it to zero.
+With `clearable`, select the current value again to reset it to zero.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
@@ -112,7 +113,7 @@ With `allowClear`, select the current value again to reset it to zero.
 
 ### Fractional Selection
 
-`fractions` divides each symbol into selectable steps. For example, `fractions: 4` allows quarter steps.
+`divisions` sets the number of selectable steps per icon. For example, `divisions: 4` allows quarter steps.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
@@ -123,10 +124,10 @@ With `allowClear`, select the current value again to reset it to zero.
   </Tab>
 </Tabs>
 
-### Custom Symbols
+### Custom Icons
 
-Pass `emptyIcon` and `filledIcon` to use the same symbols throughout. Use the corresponding builders for individual
-symbols and `getSymbolLabel` to describe their values to assistive technologies.
+Pass `emptyIcon` and `filledIcon` to use the same icons throughout. Use the corresponding builders for individual
+icons and `semanticValueFormatterCallback` to describe their values to assistive technologies.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">

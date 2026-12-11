@@ -11,31 +11,26 @@ import '../../test_scaffold.dart';
 
 void main() {
   for (final (name, theme) in [('light', FTheme.neutral.light.desktop), ('dark', FTheme.neutral.dark.desktop)]) {
-    testWidgets(name, (tester) async {
-      await tester.pumpWidget(
-        TestScaffold(
-          theme: theme,
-          child: Column(
-            mainAxisSize: .min,
-            spacing: 16,
-            children: [
-              const FRating(),
-              const FRating(value: 2.5, halfFilledIcon: Icon(FLucideIcons.starHalf)),
-              const FRating(value: 5),
-              FRating(
-                count: 3,
-                value: 2,
-                filledIcon: const Icon(FLucideIcons.heart),
-                emptyIcon: const Icon(FLucideIcons.heartOff),
-                style: .delta(spacing: 8, iconStyle: .delta([.all(const .delta(size: 32))])),
-              ),
-              const FRating(count: 3, value: 2, enabled: false),
-            ],
-          ),
-        ),
-      );
+    final ratings = {
+      'empty': const FRating(),
+      'fractional': const FRating(control: .lifted(value: 2.5), halfFilledIcon: Icon(FLucideIcons.starHalf)),
+      'full': const FRating(control: .lifted(value: 5)),
+      'custom-icons': const FRating(
+        count: 3,
+        control: .lifted(value: 2),
+        size: .xl,
+        filledIcon: Icon(FLucideIcons.heart),
+        emptyIcon: Icon(FLucideIcons.heartOff),
+        style: .delta(spacing: 8),
+      ),
+      'disabled': const FRating(count: 3, control: .lifted(value: 2), enabled: false),
+    };
 
-      await expectLater(find.byType(TestScaffold), matchesGoldenFile('rating/$name.png'));
-    });
+    for (final MapEntry(key: configuration, value: rating) in ratings.entries) {
+      testWidgets('$name $configuration', (tester) async {
+        await tester.pumpWidget(TestScaffold(theme: theme, child: rating));
+        await expectLater(find.byType(TestScaffold), matchesGoldenFile('rating/$name/$configuration.png'));
+      });
+    }
   }
 }
