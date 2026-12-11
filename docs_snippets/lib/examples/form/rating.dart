@@ -11,15 +11,16 @@ class RatingPage extends Example {
   RatingPage({@queryParam super.theme});
 
   @override
-  Widget example(BuildContext _) => const FRating(defaultValue: 2, semanticsLabel: 'Rating');
+  Widget example(BuildContext _) => const FRating(control: .managed(initial: 2), semanticsLabel: 'Rating');
 }
 
 @RoutePage()
-class DecimalRatingPage extends Example {
-  DecimalRatingPage({@queryParam super.theme});
+class FractionalValueRatingPage extends Example {
+  FractionalValueRatingPage({@queryParam super.theme});
 
   @override
-  Widget example(BuildContext _) => const FRating(value: 3.7, readOnly: true, semanticsLabel: 'Average rating');
+  Widget example(BuildContext _) =>
+      const FRating(control: .lifted(value: 3.7), readOnly: true, semanticsLabel: 'Average rating');
 }
 
 @RoutePage()
@@ -28,8 +29,10 @@ class ValueRatingPage extends Example {
   ValueRatingPage({@queryParam super.theme});
 
   @override
-  Widget example(BuildContext _) =>
-      const _RatingValue(value: 4.5, rating: FRating(value: 4.5, readOnly: true, semanticsLabel: 'Average rating'));
+  Widget example(BuildContext _) => const _RatingValue(
+    value: 4.5,
+    rating: FRating(control: .lifted(value: 4.5), readOnly: true, semanticsLabel: 'Average rating'),
+  );
 }
 
 @RoutePage()
@@ -47,7 +50,10 @@ class _InteractiveRatingPageState extends StatefulExampleState<InteractiveRating
   @override
   Widget example(BuildContext _) => _RatingValue(
     value: _value,
-    rating: FRating(value: _value, semanticsLabel: 'Your rating', onChange: (value) => setState(() => _value = value)),
+    rating: FRating(
+      control: .lifted(value: _value, onChange: (value) => setState(() => _value = value)),
+      semanticsLabel: 'Your rating',
+    ),
   );
 }
 
@@ -61,9 +67,9 @@ class RatingOptionsPage extends Example {
     crossAxisAlignment: .start,
     spacing: 12,
     children: [
-      FRating(defaultValue: 2, size: 14, semanticsLabel: 'Small rating'),
-      FRating(defaultValue: 3, size: 20, count: 7, color: Color(0xFF15AABF), semanticsLabel: 'Seven-star rating'),
-      FRating(defaultValue: 4, size: 32, highlightSelectedOnly: true, semanticsLabel: 'Selected star only'),
+      FRating(control: .managed(initial: 2), size: .xs, semanticsLabel: 'Small rating'),
+      FRating(control: .managed(initial: 3), count: 7, semanticsLabel: 'Seven-star rating'),
+      FRating(control: .managed(initial: 4), size: .xl, fillSelectedOnly: true, semanticsLabel: 'Selected star only'),
     ],
   );
 }
@@ -73,7 +79,8 @@ class ClearRatingPage extends Example {
   ClearRatingPage({@queryParam super.theme});
 
   @override
-  Widget example(BuildContext _) => const FRating(defaultValue: 3, allowClear: true, semanticsLabel: 'Your rating');
+  Widget example(BuildContext _) =>
+      const FRating(control: .managed(initial: 3), clearable: true, semanticsLabel: 'Your rating');
 }
 
 @RoutePage()
@@ -85,9 +92,13 @@ class FractionalRatingPage extends Example {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      FRating(defaultValue: 1.5, fractions: 2, semanticsLabel: 'Half-step rating'),
-      FRating(defaultValue: 7 / 3, fractions: 3, semanticsLabel: 'Third-step rating'),
-      FRating(defaultValue: 3.75, fractions: 4, semanticsLabel: 'Quarter-step rating'),
+      FRating(control: .managed(initial: 1.5), divisions: 2, semanticsLabel: 'Half-step rating'),
+      FRating(
+        control: .managed(initial: 7 / 3),
+        divisions: 3,
+        semanticsLabel: 'Third-step rating',
+      ),
+      FRating(control: .managed(initial: 3.75), divisions: 4, semanticsLabel: 'Quarter-step rating'),
     ],
   );
 }
@@ -106,18 +117,18 @@ class RatingSymbolsPage extends Example {
       spacing: 16,
       children: [
         const FRating(
-          defaultValue: 3,
+          control: .managed(initial: 3),
           emptyIcon: Icon(FLucideIcons.sun),
           filledIcon: Icon(FLucideIcons.moon),
           semanticsLabel: 'Moon rating',
         ),
         FRating(
-          defaultValue: 4,
-          size: 24,
-          highlightSelectedOnly: true,
+          control: const .managed(initial: 4),
+          size: .lg,
+          fillSelectedOnly: true,
           emptyIconBuilder: (position) => Icon(symbols[position - 1]),
           filledIconBuilder: (position) => Icon(symbols[position - 1]),
-          getSymbolLabel: (value) => value == 0 ? 'Unrated' : labels[value.toInt() - 1],
+          semanticValueFormatterCallback: (value) => value == 0 ? 'Unrated' : labels[value.toInt() - 1],
           semanticsLabel: 'Satisfaction',
         ),
       ],
@@ -147,7 +158,10 @@ class _RatingFormPageState extends StatefulExampleState<RatingFormPage> {
         FormField<double>(
           initialValue: 0,
           onSaved: (value) => setState(() => _saved = value),
-          builder: (field) => FRating(value: field.value, semanticsLabel: 'Your rating', onChange: field.didChange),
+          builder: (field) => FRating(
+            control: .lifted(value: field.value!, onChange: field.didChange),
+            semanticsLabel: 'Your rating',
+          ),
         ),
         Row(
           mainAxisSize: .min,

@@ -429,7 +429,14 @@ enum Style {
     null,
     <String>['rating'],
     <String>['FRatingStyle'],
-    'FRatingStyle ratingStyle({required FColors colors, required FStyle style}) =>\n    FRatingStyle(\n      iconStyle: FVariants.from(\n        IconThemeData(\n          color: colors.brightness == .light\n              ? const Color(0xFFD4D4D4)\n              : colors.mutedForeground,\n          size: 18,\n        ),\n        variants: {\n          [.selected]: const .delta(color: Color(0xFFFAB005)),\n          [.disabled]: const .delta(opacity: 0.5),\n          [.selected.and(.disabled)]: const .delta(\n            color: Color(0xFFFAB005),\n            opacity: 0.5,\n          ),\n        },\n      ),\n      focusedOutlineStyle: style.focusedOutlineStyle,\n      spacing: 0,\n    );\n',
+    'FRatingStyle ratingStyle({\n  required FColors colors,\n  required FStyle style,\n  double iconSize = 18,\n}) => FRatingStyle(\n  iconStyle: FVariants.from(\n    IconThemeData(color: colors.mutedForeground, size: iconSize),\n    variants: {\n      [.selected]: .delta(color: colors.primary),\n      [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),\n      [.selected.and(.disabled)]: .delta(color: colors.disable(colors.primary)),\n    },\n  ),\n  focusedOutlineStyle: style.focusedOutlineStyle,\n  spacing: 0,\n);\n',
+  ),
+  fratingstyles(
+    'FRatingStyles',
+    'FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta>',
+    <String>['ratings'],
+    <String>['FRatingStyles', 'FRatingStyle'],
+    'FRatingStyles ratingStyles({required FColors colors, required FStyle style}) {\n  final medium = _ratingStyle(colors: colors, style: style);\n  return FRatingStyles(\n    FVariants(\n      medium,\n      variants: {\n        [.xs]: _ratingStyle(colors: colors, style: style, iconSize: 14),\n        [.sm]: _ratingStyle(colors: colors, style: style, iconSize: 16),\n        [.md]: medium,\n        [.lg]: _ratingStyle(colors: colors, style: style, iconSize: 24),\n        [.xl]: _ratingStyle(colors: colors, style: style, iconSize: 32),\n      },\n    ),\n  );\n}\n',
   ),
   frawitemcontentstyle(
     'FRawItemContentStyle',
