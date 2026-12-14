@@ -6,10 +6,10 @@ import 'package:forui/forui.dart';
 
 final rating = FRating(
   // {@category "Accessibility"}
-  semanticsLabel: 'Your rating',
   autofocus: false,
   focusNode: null,
   onFocusChange: (focused) {},
+  semanticsLabel: 'Your rating',
   semanticValueFormatterCallback: (value) => '$value stars',
   // {@endcategory}
   // {@category "Core"}

@@ -11,15 +11,20 @@ import 'package:forui/src/foundation/annotations.dart';
 import 'package:forui/src/theme/variant.dart';
 
 @Variants('FRatingSize', {
-  'xs': (1, 'The extra small rating size.'),
-  'sm': (1, 'The small rating size.'),
-  'md': (1, 'The medium (default) rating size.'),
-  'lg': (1, 'The large rating size.'),
-  'xl': (1, 'The extra large rating size.'),
+  'xs': (1, 'The extra small rating size. Defaults to `typography.body.xs.fontSize`:\n* Desktop: 12.\n* Touch: 14.'),
+  'sm': (1, 'The small rating size. Defaults to `typography.body.sm.fontSize`:\n* Desktop: 14.\n* Touch: 16.'),
+  'md': (
+    1,
+    'The medium (default) rating size. Defaults to `typography.body.md.fontSize`:\n* Desktop: 16.\n* Touch: 18.',
+  ),
+  'lg': (1, 'The large rating size. Defaults to `typography.body.lg.fontSize`:\n* Desktop: 18.\n* Touch: 20.'),
+  'xl': (1, 'The extra large rating size. Defaults to `typography.body.xl.fontSize`:\n* Desktop: 20.\n* Touch: 22.'),
 })
 part 'rating.design.dart';
 
-/// Defines where an [FRating] stores its value.
+/// A [FRatingControl] defines how a [FRating] is controlled.
+///
+/// {@macro forui.foundation.doc_templates.control}
 sealed class FRatingControl with Diagnosticable {
   /// Stores the rating in the widget, starting from [initial].
   const factory managed({double initial, ValueChanged<double>? onChange}) = _Managed;
@@ -52,14 +57,46 @@ class _Lifted extends FRatingControl {
   const new({required double value, ValueChanged<double>? onChange}) : super._(value, onChange);
 }
 
-/// Displays a rating as a row of icons and optionally lets the user change it.
+/// A row of icons used to display and select a rating.
 ///
-/// See https://forui.dev/docs/widgets/form/rating for working examples.
+/// See:
+/// * https://forui.dev/docs/widgets/form/rating for working examples.
+/// * [FRatingStyle] for customizing a rating's appearance.
 class FRating extends StatefulWidget {
   /// The control that manages the rating. Defaults to [FRatingControl.managed].
   ///
   /// Fractional values partially fill an icon. Values above [count] are clamped for display.
   final FRatingControl control;
+
+  /// The rating size. Defaults to [FRatingSizeVariant.md].
+  ///
+  /// The current platform variant is automatically included during style resolution. To change the platform variant,
+  /// update the enclosing [FTheme.platform]/[FAdaptiveScope.platform].
+  ///
+  /// For example, to create a small rating:
+  /// ```dart
+  /// FRating(
+  ///   size: .sm,
+  /// )
+  /// ```
+  final FRatingSizeVariant size;
+
+  /// The style delta applied to the style resolved by [size].
+  ///
+  /// ```dart
+  /// FRating(
+  ///   size: .sm,
+  ///   style: .delta(spacing: 4),
+  /// )
+  /// ```
+  ///
+  /// ## CLI
+  /// To generate and customize this style:
+  ///
+  /// ```shell
+  /// dart run forui style create rating-sizes
+  /// ```
+  final FRatingStyleDelta style;
 
   /// The number of rating icons. Defaults to 5.
   final int count;
@@ -76,17 +113,6 @@ class FRating extends StatefulWidget {
   /// Whether to highlight only the icon at the current rating. Defaults to false.
   final bool fillSelectedOnly;
 
-  /// The rating size. Defaults to [FRatingSizeVariant.md].
-  final FRatingSizeVariant size;
-
-  /// Whether the rating accepts input. Defaults to true.
-  final bool enabled;
-
-  /// The style. Defaults to [FThemeData.ratingStyles].
-  ///
-  /// To modify the current style, pass `style: .delta(...)`.
-  final FRatingStyleDelta style;
-
   /// The icon for a full rating step.
   final Widget filledIcon;
 
@@ -96,11 +122,14 @@ class FRating extends StatefulWidget {
   /// A custom icon for exactly half a rating step. Providing it enables half-step selection.
   final Widget? halfFilledIcon;
 
+  /// Builds the filled icon for each one-based position, overriding [filledIcon].
+  final Widget Function(int position)? filledIconBuilder;
+
   /// Builds the empty icon for each one-based position, overriding [emptyIcon].
   final Widget Function(int position)? emptyIconBuilder;
 
-  /// Builds the filled icon for each one-based position, overriding [filledIcon].
-  final Widget Function(int position)? filledIconBuilder;
+  /// {@macro forui.foundation.doc_templates.semanticsLabel}
+  final String? semanticsLabel;
 
   /// Formats a rating for assistive technologies.
   final String Function(double value)? semanticValueFormatterCallback;
@@ -108,8 +137,8 @@ class FRating extends StatefulWidget {
   /// Called when the preview changes. Receives null when the preview ends.
   final ValueChanged<double?>? onPreviewChange;
 
-  /// {@macro forui.foundation.doc_templates.semanticsLabel}
-  final String? semanticsLabel;
+  /// Whether the rating accepts input. Defaults to true.
+  final bool enabled;
 
   /// {@macro forui.foundation.doc_templates.autofocus}
   final bool autofocus;
@@ -129,22 +158,22 @@ class FRating extends StatefulWidget {
   /// Throws [AssertionError] if [count] or [divisions] is not positive.
   const new({
     this.control = const .managed(),
+    this.size = .md,
+    this.style = const .context(),
     this.count = 5,
     int? divisions,
-    this.onPreviewChange,
-    this.enabled = true,
     this.readOnly = false,
     this.clearable = false,
     this.fillSelectedOnly = false,
-    this.size = .md,
-    this.style = const .context(),
     this.filledIcon = const _RatingStar(true),
     this.emptyIcon = const _RatingStar(false),
     this.halfFilledIcon,
-    this.emptyIconBuilder,
     this.filledIconBuilder,
+    this.emptyIconBuilder,
     this.semanticValueFormatterCallback,
     this.semanticsLabel,
+    this.onPreviewChange,
+    this.enabled = true,
     this.autofocus = false,
     this.focusNode,
     this.onFocusChange,
@@ -162,19 +191,19 @@ class FRating extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty('control', control))
+      ..add(DiagnosticsProperty('size', size))
+      ..add(DiagnosticsProperty('style', style))
       ..add(IntProperty('count', count))
       ..add(IntProperty('divisions', divisions))
-      ..add(ObjectFlagProperty.has('onPreviewChange', onPreviewChange))
-      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read-only'))
       ..add(FlagProperty('clearable', value: clearable, ifTrue: 'allows clearing'))
       ..add(FlagProperty('fillSelectedOnly', value: fillSelectedOnly, ifTrue: 'highlights selected only'))
-      ..add(DiagnosticsProperty('size', size))
-      ..add(DiagnosticsProperty('style', style))
-      ..add(ObjectFlagProperty.has('emptyIconBuilder', emptyIconBuilder))
       ..add(ObjectFlagProperty.has('filledIconBuilder', filledIconBuilder))
+      ..add(ObjectFlagProperty.has('emptyIconBuilder', emptyIconBuilder))
       ..add(ObjectFlagProperty.has('semanticValueFormatterCallback', semanticValueFormatterCallback))
       ..add(StringProperty('semanticsLabel', semanticsLabel))
+      ..add(ObjectFlagProperty.has('onPreviewChange', onPreviewChange))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(DiagnosticsProperty('focusNode', focusNode))
       ..add(ObjectFlagProperty.has('onFocusChange', onFocusChange))
@@ -480,6 +509,7 @@ class const _RatingStarPainter(final Color color, final bool filled) extends Cus
     if (filled) {
       canvas.drawPath(_path, paint);
     }
+
     canvas
       ..drawPath(
         _path,
@@ -496,54 +526,69 @@ class const _RatingStarPainter(final Color color, final bool filled) extends Cus
       color != oldDelegate.color || filled != oldDelegate.filled;
 }
 
-/// The style of an [FRating].
+/// [FRatingStyle]'s size styles.
+extension type FRatingSizeStyles(
+  FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> _,
+) implements FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> {
+  /// Creates [FRatingSizeStyles] that inherit their properties.
+  factory inherit({required FColors colors, required FTypography typography, required FStyle style}) {
+    final md = FRatingStyle.inherit(colors: colors, style: style, iconSize: typography.body.md.fontSize!);
+    return FRatingSizeStyles(
+      FVariants(
+        md,
+        variants: {
+          [.xs]: FRatingStyle.inherit(colors: colors, style: style, iconSize: typography.body.xs.fontSize!),
+          [.sm]: FRatingStyle.inherit(colors: colors, style: style, iconSize: typography.body.sm.fontSize!),
+          [.md]: md,
+          [.lg]: FRatingStyle.inherit(colors: colors, style: style, iconSize: typography.body.lg.fontSize!),
+          [.xl]: FRatingStyle.inherit(colors: colors, style: style, iconSize: typography.body.xl.fontSize!),
+        },
+      ),
+    );
+  }
+
+  /// The extra small rating style.
+  FRatingStyle get xs => resolve({FRatingSizeVariant.xs});
+
+  /// The small rating style.
+  FRatingStyle get sm => resolve({FRatingSizeVariant.sm});
+
+  /// The medium (default) rating style.
+  FRatingStyle get md => resolve({FRatingSizeVariant.md});
+
+  /// The large rating style.
+  FRatingStyle get lg => resolve({FRatingSizeVariant.lg});
+
+  /// The extra large rating style.
+  FRatingStyle get xl => resolve({FRatingSizeVariant.xl});
+}
+
+/// The [FRating]'s style.
 class FRatingStyle({
-  /// The icon theme for each rating icon. The filled portion uses [FTappableVariant.selected].
+  /// The icon's style.
   @override
   required final FVariants<FTappableVariantConstraint, FTappableVariant, IconThemeData, IconThemeDataDelta> iconStyle,
 
-  /// The outline displayed when the rating has keyboard focus.
+  /// The focused outline style.
   @override required final FFocusedOutlineStyle focusedOutlineStyle,
 
   /// The spacing between rating icons. Defaults to zero.
   @override final double spacing = 0,
 }) with Diagnosticable, _$FRatingStyleFunctions {
   /// Creates an [FRatingStyle].
-  this : assert(0 <= spacing && spacing < double.infinity, 'spacing must be finite and non-negative');
+  this : assert(0 <= spacing && spacing < double.infinity, 'spacing must be >= 0');
 
-  /// Creates an [FRatingStyle] that inherits from the given theme.
-  new inherit({required FColors colors, required FStyle style, double iconSize = 18})
-    : this(
-        iconStyle: FVariants.from(
-          IconThemeData(color: colors.mutedForeground, size: iconSize),
-          variants: {
-            [.selected]: .delta(color: colors.primary),
-            [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
-            [.selected.and(.disabled)]: .delta(color: colors.disable(colors.primary)),
-          },
-        ),
-        focusedOutlineStyle: style.focusedOutlineStyle,
-      );
-}
-
-/// The size styles of an [FRating].
-extension type FRatingStyles(
-  FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> _,
-) implements FVariants<FRatingSizeVariantConstraint, FRatingSizeVariant, FRatingStyle, FRatingStyleDelta> {
-  /// Creates rating styles that inherit their properties from the theme.
-  factory inherit({required FColors colors, required FStyle style}) {
-    final medium = FRatingStyle.inherit(colors: colors, style: style);
-    return FRatingStyles(
-      FVariants(
-        medium,
-        variants: {
-          [.xs]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 14),
-          [.sm]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 16),
-          [.md]: medium,
-          [.lg]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 24),
-          [.xl]: FRatingStyle.inherit(colors: colors, style: style, iconSize: 32),
-        },
-      ),
-    );
-  }
+  /// Creates an [FRatingStyle] that inherits its properties.
+  new inherit({required FColors colors, required FStyle style, required double iconSize})
+      : this(
+    iconStyle: FVariants.from(
+      IconThemeData(color: colors.mutedForeground, size: iconSize),
+      variants: {
+        [.selected]: .delta(color: colors.primary),
+        [.disabled]: .delta(color: colors.disable(colors.mutedForeground)),
+        [.selected.and(.disabled)]: .delta(color: colors.disable(colors.primary)),
+      },
+    ),
+    focusedOutlineStyle: style.focusedOutlineStyle,
+  );
 }
