@@ -13,15 +13,18 @@ void main() {
   for (final (name, theme) in [('light', FTheme.neutral.light.desktop), ('dark', FTheme.neutral.dark.desktop)]) {
     final ratings = {
       'empty': const FRating(),
-      'fractional': const FRating(control: .lifted(value: 2.5), halfFilledIcon: Icon(FLucideIcons.starHalf)),
+      'fractional': FRating(
+        control: const .lifted(value: 2.5),
+        halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
+      ),
       'full': const FRating(control: .lifted(value: 5)),
-      'custom-icons': const FRating(
+      'custom-icons': FRating(
         count: 3,
-        control: .lifted(value: 2),
+        control: const .lifted(value: 2),
         size: .xl,
-        filledIcon: Icon(FLucideIcons.heart),
-        emptyIcon: Icon(FLucideIcons.heartOff),
-        style: .delta(spacing: 8),
+        filledIconBuilder: (_, _, _) => const Icon(FLucideIcons.heart),
+        emptyIconBuilder: (_, _, _) => const Icon(FLucideIcons.heartOff),
+        style: const .delta(spacing: 8),
       ),
       'disabled': const FRating(count: 3, control: .lifted(value: 2), enabled: false),
     };

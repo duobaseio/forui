@@ -14,28 +14,24 @@ final rating = FRating(
   // {@endcategory}
   // {@category "Core"}
   count: 5,
-  divisions: 2,
   enabled: true,
   readOnly: false,
   clearable: true,
-  fillSelectedOnly: false,
   size: .lg,
   onPreviewChange: (rating) {},
   onHoverChange: (hovered) {},
   style: const .delta(spacing: 8),
-  filledIcon: const Icon(FLucideIcons.star),
-  emptyIcon: const Icon(FLucideIcons.starOff),
-  halfFilledIcon: const Icon(FLucideIcons.starHalf),
-  emptyIconBuilder: null,
-  filledIconBuilder: null,
+  filledIconBuilder: (_, _, _) => const Icon(FLucideIcons.star),
+  emptyIconBuilder: (_, _, _) => const Icon(FLucideIcons.starOff),
+  halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
   // {@endcategory}
   // {@category "Control"}
-  control: .managed(initial: 2.5, onChange: (rating) {}),
+  control: .managed(initial: 2.5, step: 0.5, onChange: (rating) {}),
   // {@endcategory}
 );
 
 // {@category "Control" ".managed()"}
-final managed = FRating(control: .managed(initial: 2.5, onChange: (rating) {}));
+final managed = FRating(control: .managed(initial: 2.5, step: 0.5, onChange: (rating) {}));
 
 // {@category "Control" ".lifted()"}
-final lifted = FRating(control: .lifted(value: 2.5, onChange: (rating) {}));
+final lifted = FRating(control: .lifted(value: 2.5, step: 0.5, onChange: (rating) {}));

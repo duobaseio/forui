@@ -69,7 +69,7 @@ class RatingOptionsPage extends Example {
     children: [
       FRating(control: .managed(initial: 2), size: .xs, semanticsLabel: 'Small rating'),
       FRating(control: .managed(initial: 3), count: 7, semanticsLabel: 'Seven-star rating'),
-      FRating(control: .managed(initial: 4), size: .xl, fillSelectedOnly: true, semanticsLabel: 'Selected star only'),
+      FRating(control: .managed(initial: 4), size: .xl, semanticsLabel: 'Large rating'),
     ],
   );
 }
@@ -92,13 +92,12 @@ class FractionalRatingPage extends Example {
     mainAxisSize: .min,
     spacing: 12,
     children: [
-      FRating(control: .managed(initial: 1.5), divisions: 2, semanticsLabel: 'Half-step rating'),
+      FRating(control: .managed(initial: 1.5, step: 0.5), semanticsLabel: 'Half-step rating'),
       FRating(
-        control: .managed(initial: 7 / 3),
-        divisions: 3,
+        control: .managed(initial: 7 / 3, step: 1 / 3),
         semanticsLabel: 'Third-step rating',
       ),
-      FRating(control: .managed(initial: 3.75), divisions: 4, semanticsLabel: 'Quarter-step rating'),
+      FRating(control: .managed(initial: 3.75, step: 0.25), semanticsLabel: 'Quarter-step rating'),
     ],
   );
 }
@@ -116,18 +115,17 @@ class RatingSymbolsPage extends Example {
       mainAxisSize: .min,
       spacing: 16,
       children: [
-        const FRating(
-          control: .managed(initial: 3),
-          emptyIcon: Icon(FLucideIcons.sun),
-          filledIcon: Icon(FLucideIcons.moon),
+        FRating(
+          control: const .managed(initial: 3),
+          emptyIconBuilder: (_, _, _) => const Icon(FLucideIcons.sun),
+          filledIconBuilder: (_, _, _) => const Icon(FLucideIcons.moon),
           semanticsLabel: 'Moon rating',
         ),
         FRating(
           control: const .managed(initial: 4),
           size: .lg,
-          fillSelectedOnly: true,
-          emptyIconBuilder: (position) => Icon(symbols[position - 1]),
-          filledIconBuilder: (position) => Icon(symbols[position - 1]),
+          emptyIconBuilder: (_, _, position) => Icon(symbols[position - 1]),
+          filledIconBuilder: (_, _, position) => Icon(symbols[position - 1]),
           semanticValueFormatterCallback: (value) => value == 0 ? 'Unrated' : labels[value.toInt() - 1],
           semanticsLabel: 'Satisfaction',
         ),

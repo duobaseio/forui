@@ -10,6 +10,69 @@ import 'package:forui/forui.dart';
 import '../../test_scaffold.dart';
 
 void main() {
+  testWidgets('switches external controllers and releases listeners', (tester) async {
+    final first = ValueNotifier<double>(1);
+    final second = ValueNotifier<double>(2);
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final changes = <double>[];
+    Widget app(ValueNotifier<double> controller) => TestScaffold.app(
+      child: FRating(
+        control: .managed(controller: controller, onChange: changes.add),
+      ),
+    );
+
+    await tester.pumpWidget(app(first));
+    first.value = 5;
+    await tester.pump();
+    expect(tester.widget<IndexedStack>(find.byType(IndexedStack).last).index, 1);
+
+    await tester.pumpWidget(app(second));
+    first.value = 3;
+    await tester.tapAt(tester.getCenter(find.byType(IndexedStack).at(3)));
+    await tester.pumpAndSettle();
+    expect(second.value, 4);
+    await tester.pumpWidget(const SizedBox());
+    second.value = 1;
+    expect(changes, [5, 4]);
+  });
+
+  testWidgets('a custom half icon leaves the default selection step unchanged', (tester) async {
+    final changes = <double>[];
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(
+          control: .managed(onChange: changes.add),
+          halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
+        ),
+      ),
+    );
+    final rect = tester.getRect(find.byType(IndexedStack).first);
+    await tester.tapAt(rect.centerLeft + const Offset(2, 0));
+    await tester.pumpAndSettle();
+    expect(changes, [1]);
+  });
+
+  testWidgets('uses a percentage of the range for keyboard and accessibility actions', (tester) async {
+    final changes = <double>[];
+    await tester.pumpWidget(
+      TestScaffold.app(
+        child: FRating(
+          control: .managed(initial: 2, step: 0.5, stepPercentage: 0.25, onChange: changes.add),
+          count: 8,
+          semanticsLabel: 'Rating',
+          autofocus: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    final node = tester.getSemantics(find.bySemanticsLabel('Rating'));
+    node.owner!.performAction(node.id, SemanticsAction.decrease);
+    expect(changes, [4, 2]);
+  });
+
   testWidgets('resolves icon size and colors from the theme', (tester) async {
     final theme = FTheme.neutral.light.desktop;
     await tester.pumpWidget(
@@ -24,8 +87,8 @@ void main() {
     final filled = first.children[1] as IconTheme;
     expect(empty.data.color, theme.colors.mutedForeground);
     expect(filled.data.color, theme.colors.primary);
-    expect(empty.data.size, 32);
-    expect(filled.data.size, 32);
+    expect(empty.data.size, theme.typography.body.xl.fontSize);
+    expect(filled.data.size, theme.typography.body.xl.fontSize);
   });
 
   testWidgets('manages fractional selection and clears a repeated selection', (tester) async {
@@ -34,8 +97,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          control: .managed(initial: 1.5, onChange: changes.add),
-          divisions: 4,
+          control: .managed(initial: 1.5, step: 0.25, onChange: changes.add),
           clearable: true,
           onPreviewChange: previews.add,
         ),
@@ -60,23 +122,22 @@ void main() {
     expect(tester.widgetList<IndexedStack>(find.byType(IndexedStack)).map((item) => item.index), [0, 0, 0, 0, 0]);
   });
 
-  testWidgets('limits the highlight to one symbol and ignores input when read-only', (tester) async {
+  testWidgets('builds custom icons and ignores input when read-only', (tester) async {
     final changes = <double>[];
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
           control: .lifted(value: 3, onChange: changes.add),
           count: 4,
-          fillSelectedOnly: true,
           readOnly: true,
-          emptyIconBuilder: (position) => Text('Empty $position'),
-          filledIconBuilder: (position) => Text('Filled $position'),
+          emptyIconBuilder: (_, _, position) => Text('Empty $position'),
+          filledIconBuilder: (_, _, position) => Text('Filled $position'),
         ),
       ),
     );
 
     final items = tester.widgetList<IndexedStack>(find.byType(IndexedStack)).toList();
-    expect(items.map((item) => item.index), [0, 0, 1, 0]);
+    expect(items.map((item) => item.index), [1, 1, 1, 0]);
     expect((items[2].children[1] as IconTheme).child, isA<Text>().having((text) => text.data, 'data', 'Filled 3'));
     await tester.tapAt(tester.getCenter(find.byType(IndexedStack).last));
     expect(changes, isEmpty);
@@ -87,8 +148,7 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          control: .managed(initial: 7 / 3, onChange: changes.add),
-          divisions: 3,
+          control: .managed(initial: 7 / 3, step: 1 / 3, onChange: changes.add),
           autofocus: true,
           semanticsLabel: 'Rating',
           semanticValueFormatterCallback: (value) => '${value.toStringAsFixed(2)} stars',
@@ -99,7 +159,7 @@ void main() {
     expect(tester.getSemantics(find.bySemanticsLabel('Rating')), isSemantics(value: '2.33 stars'));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    expect(changes, [8 / 3, 7 / 3]);
+    expect(changes, [closeTo(8 / 3, 1e-12), closeTo(7 / 3, 1e-12)]);
   });
 
   testWidgets('shows the focus outline after keyboard traversal', (tester) async {
@@ -158,8 +218,8 @@ void main() {
     await tester.pumpWidget(
       TestScaffold.app(
         child: FRating(
-          control: .lifted(value: 1, onChange: changes.add),
-          halfFilledIcon: const Icon(FLucideIcons.starHalf, size: 34),
+          control: .lifted(value: 1, step: 0.5, onChange: changes.add),
+          halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf, size: 34),
           onHoverChange: hovering.add,
         ),
       ),
@@ -200,10 +260,10 @@ void main() {
         child: Directionality(
           textDirection: .rtl,
           child: FRating(
-            control: .lifted(value: 1.5, onChange: changes.add),
+            control: .lifted(value: 1.5, step: 0.5, onChange: changes.add),
             focusNode: focus,
             autofocus: true,
-            halfFilledIcon: const Icon(FLucideIcons.starHalf),
+            halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
           ),
         ),
       ),
@@ -252,8 +312,8 @@ void main() {
         child: FRating(
           semanticsLabel: 'Rating',
           count: 3,
-          control: .lifted(value: 3, onChange: changes.add),
-          halfFilledIcon: const Icon(FLucideIcons.starHalf),
+          control: .lifted(value: 3, step: 0.5, onChange: changes.add),
+          halfFilledIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
         ),
       ),
     );
