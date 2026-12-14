@@ -372,7 +372,7 @@ final class FThemeData._({
   /// ```shell
   /// dart run forui style create rating
   /// ```
-  @override required final FRatingStyles ratingStyles,
+  @override required final FRatingSizeStyles ratingStyles,
 
   /// The resizable styles.
   ///
@@ -715,8 +715,8 @@ final class FThemeData._({
       progressStyle: progressStyle ?? .inherit(colors: colors, style: style),
       radioStyle: radioStyle ?? .inherit(colors: colors, style: style, touch: touch),
       ratingStyles: ratingStyles == null
-          ? FRatingStyles.inherit(colors: colors, style: style)
-          : FRatingStyles(ratingStyles),
+          ? FRatingSizeStyles.inherit(colors: colors, typography: typography, style: style)
+          : FRatingSizeStyles(ratingStyles),
       resizableStyles: resizableStyles == null
           ? FResizableStyles.inherit(colors: colors, icons: icons, style: style, hapticFeedback: hapticFeedback)
           : FResizableStyles(resizableStyles),
@@ -865,7 +865,7 @@ final class FThemeData._({
       b.ratingStyles,
       t,
       (a, b, t) => a!.lerp(b!, t),
-      (base, variants) => FRatingStyles(.raw(base, variants)),
+      (base, variants) => FRatingSizeStyles(.raw(base, variants)),
     ),
     resizableStyles: FVariants.lerpWhereUsing(
       a.resizableStyles,
@@ -1475,7 +1475,7 @@ final class FThemeData._({
     popoverMenuStyle: popoverMenuStyle?.call(this.popoverMenuStyle) ?? this.popoverMenuStyle,
     progressStyle: progressStyle?.call(this.progressStyle) ?? this.progressStyle,
     radioStyle: radioStyle?.call(this.radioStyle) ?? this.radioStyle,
-    ratingStyles: ratingStyles == null ? this.ratingStyles : FRatingStyles(ratingStyles(this.ratingStyles)),
+    ratingStyles: ratingStyles == null ? this.ratingStyles : FRatingSizeStyles(ratingStyles(this.ratingStyles)),
     resizableStyles: resizableStyles == null
         ? this.resizableStyles
         : FResizableStyles(resizableStyles(this.resizableStyles)),
