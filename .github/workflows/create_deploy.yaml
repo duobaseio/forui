@@ -37,7 +37,7 @@ jobs:
         working-directory: ./create
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
       - working-directory: forui
         run: |
           flutter pub get

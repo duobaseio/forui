@@ -24,7 +24,7 @@ jobs:
         working-directory: forui
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
       - run: flutter pub get
       - run: dart run build_runner build
       - run: dart run ../tool/sort.dart forui

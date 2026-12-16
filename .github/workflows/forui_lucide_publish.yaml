@@ -18,7 +18,7 @@ jobs:
         working-directory: forui_lucide
     steps:
       - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: subosito/flutter-action@v2.24.0
         with:
           flutter-version: 3.x
       - id: auth
