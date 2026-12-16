@@ -89,6 +89,21 @@ void main() {
       });
     }
 
+    for (final (delta, lhs) in [(3.7, true), (-3.7, false)]) {
+      test('update(...) at fractional min size, $delta', () {
+        final data = FResizableRegionData(
+          index: 0,
+          extent: (min: 601 / 12, max: 500, total: 601),
+          offset: (min: 1052 / 3 - 601 / 12, max: 1052 / 3),
+        );
+
+        final (updated, updatedDelta) = data.update(delta, lhs: lhs);
+
+        expect(updated, data);
+        expect(updatedDelta, 0.0);
+      });
+    }
+
     test(
       'update(...) beyond total',
       () => expect(

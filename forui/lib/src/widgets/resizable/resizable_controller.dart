@@ -203,16 +203,24 @@ final class _CascadeController extends FResizableController {
     final (expanded, _) = expand.update(translated, lhs: !lhs);
     var (:min, :max) = expanded.offset;
 
+    // The far edge of the last shrunk region never moves. It is kept as is, rather than recalculated, so that rounding
+    // errors don't add up over many resizes.
     final resized = [expanded];
     if (lhs) {
-      for (final region in shrunks) {
-        final updated = region.copyWith(minOffset: max, maxOffset: max + region.extent.current);
+      for (final (i, region) in shrunks.indexed) {
+        final updated = region.copyWith(
+          minOffset: max,
+          maxOffset: i == shrunks.length - 1 ? null : max + region.extent.current,
+        );
         (:min, :max) = updated.offset;
         resized.add(updated);
       }
     } else {
-      for (final region in shrunks) {
-        final updated = region.copyWith(minOffset: min - region.extent.current, maxOffset: min);
+      for (final (i, region) in shrunks.indexed) {
+        final updated = region.copyWith(
+          minOffset: i == shrunks.length - 1 ? null : min - region.extent.current,
+          maxOffset: min,
+        );
         (:min, :max) = updated.offset;
         resized.add(updated);
       }
