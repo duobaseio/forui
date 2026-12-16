@@ -231,6 +231,41 @@ void main() {
       expect(tester.getSize(find.byType(FlexResizableRegion).last), const Size(50, 80));
     });
 
+    for (final (divider, delta, sizes) in [
+      (0, 10.0, [1750 / 3, 175 / 3, 175 / 3]),
+      (1, -10.0, [175 / 3, 175 / 3, 1750 / 3]),
+    ]) {
+      testWidgets('drag divider $divider resizes regions past a region at its minimum', (tester) async {
+        await tester.pumpWidget(
+          TestScaffold.app(
+            platform: .macOS,
+            child: Center(
+              child: SizedBox(
+                width: 700,
+                height: 50,
+                child: FResizable(
+                  axis: .horizontal,
+                  children: [for (var i = 0; i < 3; i++) .flex(flex: 4, minFlex: 1, builder: stub)],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final gesture = await tester.startGesture(tester.getCenter(find.byType(HorizontalDivider).at(divider)));
+        for (var i = 0; i < 60; i++) {
+          await gesture.moveBy(Offset(delta, 0));
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        final regions = find.byType(FlexResizableRegion);
+        for (final (i, size) in sizes.indexed) {
+          expect(tester.getSize(regions.at(i)).width, moreOrLessEquals(size));
+        }
+      });
+    }
+
     testWidgets('drag between flex regions', (tester) async {
       await tester.pumpWidget(
         TestScaffold.app(

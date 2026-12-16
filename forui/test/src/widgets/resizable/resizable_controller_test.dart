@@ -123,6 +123,33 @@ void main() {
       expect(resized.map((r) => (r.index, r.offset)), containsAll(resizeUpdate!.map((r) => (r.index, r.offset))));
     });
 
+    for (final (left, right, delta, extents) in [
+      (0, 1, 3.7, [500, 50, 50]),
+      (0, 1, 10.3, [500, 50, 50]),
+      (1, 2, -3.7, [50, 50, 500]),
+      (1, 2, -10.3, [50, 50, 500]),
+    ]) {
+      test('update(...) cascades past region at minimum with fractional delta, $left, $right, $delta', () {
+        controller.regions
+          ..clear()
+          ..addAll([
+            for (var i = 0; i < 3; i++)
+              FResizableRegionData(
+                index: i,
+                extent: (min: 50, max: 500, total: 600),
+                offset: (min: i * 200, max: (i + 1) * 200),
+              ),
+          ]);
+
+        for (var i = 0; i < 100; i++) {
+          controller.update(left, right, delta);
+        }
+
+        expect(controller.regions.map((r) => r.extent.current), extents.map((e) => moreOrLessEquals(e.toDouble())));
+        expect(controller.resize(left, right, delta), []);
+      });
+    }
+
     test('resize(...) returns empty when already at minimum', () {
       controller
         ..update(0, 1, 100)
