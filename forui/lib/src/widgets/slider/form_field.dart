@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:forui/forui.dart';
@@ -146,7 +147,25 @@ class _State extends FormFieldState<FSliderValue> {
     // In the case where a controller has been passed in to this widget, we register this change listener. In these
     // cases, we'll also receive change notifications for changes originating from within this class -- for example, the
     // reset() method. In such cases, the FormField value will already have been set.
-    if (widget.controller.value != value) {
+    if (widget.controller.value == value) {
+      return;
+    }
+
+    // [SchedulerPhase.persistentCallbacks] is the build/layout/paint pipeline according to the source code in
+    // [SchedulerBinding.handleDrawFrame].
+    //
+    // This is needed because proxy controllers notify listeners during didUpdateWidget, which runs in the build phase.
+    // Calling didChange synchronously would trigger Form.setState() on a parent Form when it has already been built.
+    //
+    // The controller's value is read again after the frame since the slider re-attaches it during the same build, which
+    // replaces it with an equivalent value of a different type.
+    if (SchedulerBinding.instance.schedulerPhase == .persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.controller.value != value) {
+          didChange(widget.controller.value);
+        }
+      });
+    } else {
       didChange(widget.controller.value);
     }
   }

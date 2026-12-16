@@ -40,6 +40,94 @@ void main() {
     }
   });
 
+  group('lifted inside Form', () {
+    for (final (name, control, initial) in [
+      (
+        'continuous',
+        (FSliderValue v, ValueChanged<FSliderValue> c) => FSliderControl.liftedContinuous(value: v, onChange: c),
+        FSliderValue(max: 0.25),
+      ),
+      (
+        'continuous-range',
+        (FSliderValue v, ValueChanged<FSliderValue> c) => FSliderControl.liftedContinuousRange(value: v, onChange: c),
+        FSliderValue(min: 0.25, max: 0.5),
+      ),
+      (
+        'discrete',
+        (FSliderValue v, ValueChanged<FSliderValue> c) => FSliderControl.liftedDiscrete(value: v, onChange: c),
+        FSliderValue(max: 0.25),
+      ),
+      (
+        'discrete-range',
+        (FSliderValue v, ValueChanged<FSliderValue> c) => FSliderControl.liftedDiscreteRange(value: v, onChange: c),
+        FSliderValue(min: 0.25, max: 0.5),
+      ),
+    ]) {
+      Widget build(
+        GlobalKey<FormState> formKey,
+        FSliderValue Function() value,
+        ValueChanged<FSliderValue> onChange,
+        ValueChanged<FSliderValue?> onSaved,
+      ) => TestScaffold.app(
+        child: Form(
+          key: formKey,
+          child: FSlider(
+            control: control(value(), onChange),
+            marks: const [.mark(value: 0), .mark(value: 0.25), .mark(value: 0.5), .mark(value: 0.75), .mark(value: 1)],
+            onSaved: onSaved,
+          ),
+        ),
+      );
+
+      testWidgets('$name - user change', (tester) async {
+        final formKey = GlobalKey<FormState>();
+        var value = initial;
+        FSliderValue? saved;
+
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, setState) =>
+                build(formKey, () => value, (v) => setState(() => value = v), (v) => saved = v),
+          ),
+        );
+
+        final track = tester.getRect(find.byType(Track));
+        await tester.tapAt(track.centerRight.translate(-10, 0));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), null);
+        expect(value.max, 1);
+
+        formKey.currentState!.save();
+        expect(saved?.max, 1);
+      });
+
+      testWidgets('$name - external change', (tester) async {
+        final formKey = GlobalKey<FormState>();
+        var value = initial;
+        FSliderValue? saved;
+        late StateSetter setState;
+
+        await tester.pumpWidget(
+          StatefulBuilder(
+            builder: (context, set) {
+              setState = set;
+              return build(formKey, () => value, (v) => set(() => value = v), (v) => saved = v);
+            },
+          ),
+        );
+
+        setState(() => value = FSliderValue(min: initial.min, max: 0.75));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), null);
+
+        formKey.currentState!.save();
+        expect(saved?.max, 0.75);
+      });
+    }
+  });
+
   group('track is flush with layout edges', () {
     testWidgets('horizontal', (tester) async {
       await tester.pumpWidget(TestScaffold.app(child: SizedBox(width: 320, child: FSlider())));

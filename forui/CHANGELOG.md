@@ -1,3 +1,9 @@
+## 0.28.2 (Next)
+
+### `FSlider`
+* Fix `FSlider` with a lifted control throwing inside a `Form` when the value changes.
+
+
 ## 0.28.1
 
 ### `FAutocomplete`
