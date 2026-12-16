@@ -45,7 +45,7 @@ dependencies:
   forui:
   forui_cli:
   forui_phosphor:
-  marionette_flutter: ^0.7.0
+  marionette_flutter: ^1.0.0
   hugeicons: ^4.0.0
   tabler_icons_plus: ^3.44.0
   remixicon: ^4.9.3
