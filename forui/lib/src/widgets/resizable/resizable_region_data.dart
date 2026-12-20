@@ -111,6 +111,12 @@ extension UpdatableResizableRegionData on FResizableRegionData {
       return (copyWith(minOffset: min, maxOffset: max), delta);
     }
 
+    // The offsets are sums of fractional extents, so a region at its minimum extent can be off by a rounding error. Without
+    // this, that error would be returned as the translation and stop the cascade at this region.
+    if (extent.current.lessOrAround(extent.min)) {
+      return (this, 0);
+    }
+
     // In theory, the translation isn't accurate when performing cascading resizes. Given a sufficiently large delta,
     // the returned translation will be large enough to cancel out the delta and cause the cascading resize to end
     // prematurely.
@@ -120,15 +126,9 @@ extension UpdatableResizableRegionData on FResizableRegionData {
     //
     // It isn't ideal but it works and I'm too dumb & lazy to address this issue properly.
     if (lhs) {
-      return (
-        extent.min == extent.current ? this : copyWith(minOffset: max - extent.min),
-        delta + newExtent - extent.min,
-      );
+      return (copyWith(minOffset: max - extent.min), delta + newExtent - extent.min);
     } else {
-      return (
-        extent.min == extent.current ? this : copyWith(maxOffset: min + extent.min),
-        delta - newExtent + extent.min,
-      );
+      return (copyWith(maxOffset: min + extent.min), delta - newExtent + extent.min);
     }
   }
 }

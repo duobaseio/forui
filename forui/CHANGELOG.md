@@ -1,5 +1,9 @@
 ## 0.28.2 (Next)
 
+### `FResizable`
+* Fix `FResizable` not resizing the regions past a region that is at its minimum extent.
+
+
 ### `FSlider`
 * Fix `FSlider` with a lifted control throwing inside a `Form` when the value changes.
 
