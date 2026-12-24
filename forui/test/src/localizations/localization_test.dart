@@ -37,6 +37,31 @@ void main() {
 
       await expectLater(tester.takeException(), null);
     });
+
+    testWidgets('ar locale', (tester) async {
+      await tester.pumpWidget(
+        TestScaffold.app(
+          locale: const Locale('ar'),
+          child: Builder(
+            builder: (context) {
+              final localizations = FLocalizations.of(context) ?? FDefaultLocalizations();
+              expect(localizations.barrierOnTapHint('بطاقة'), 'إغلاق "بطاقة"');
+              expect(localizations.paginationPreviousSemanticsLabel, 'الصفحة السابقة');
+              expect(localizations.paginationNextSemanticsLabel, 'الصفحة التالية');
+              expect(localizations.selectNoResults, 'لا توجد نتائج مطابقة.');
+              expect(localizations.textFieldClearButtonSemanticsLabel, 'مسح');
+              expect(localizations.selectResults(1), 'نتيجة واحدة متوفرة');
+              expect(localizations.selectResults(2), 'نتيجتان متوفرتان');
+              expect(localizations.selectResults(3), '3 نتائج متوفرة');
+              expect(localizations.selectResults(11), '11 نتيجة متوفرة');
+              return const Placeholder();
+            },
+          ),
+        ),
+      );
+
+      await expectLater(tester.takeException(), null);
+    });
   });
 
   group('FDateTimeLocalizations', () {

@@ -1,5 +1,9 @@
 ## 0.28.2 (Next)
 
+### `FLocalizations`
+* Fix missing and incorrect Arabic translations.
+
+
 ### `FResizable`
 * Fix `FResizable` not resizing the regions past a region that is at its minimum extent.
 
