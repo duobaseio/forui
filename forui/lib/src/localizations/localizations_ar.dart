@@ -13,11 +13,11 @@ class FLocalizationsAr extends FLocalizations {
   FLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get barrierLabel => 'تمويه';
+  String get barrierLabel => 'خلفية';
 
   @override
   String barrierOnTapHint(String modalRouteContentName) {
-    return 'إغلاق \"\$modalRouteContentName\"';
+    return 'إغلاق \"$modalRouteContentName\"';
   }
 
   @override
@@ -25,7 +25,15 @@ class FLocalizationsAr extends FLocalizations {
 
   @override
   String autocompleteResults(int count) {
-    return '$count نتائج متوفرة';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة متوفرة',
+      few: '$count نتائج متوفرة',
+      two: 'نتيجتان متوفرتان',
+      one: 'نتيجة واحدة متوفرة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -107,13 +115,13 @@ class FLocalizationsAr extends FLocalizations {
   }
 
   @override
-  String get paginationPreviousSemanticsLabel => 'Previous';
+  String get paginationPreviousSemanticsLabel => 'الصفحة السابقة';
 
   @override
-  String get paginationNextSemanticsLabel => 'Next';
+  String get paginationNextSemanticsLabel => 'الصفحة التالية';
 
   @override
-  String get popoverSemanticsLabel => 'منبثقة';
+  String get popoverSemanticsLabel => 'نافذة منبثقة';
 
   @override
   String get progressSemanticsLabel => 'جاري التحميل';
@@ -125,17 +133,25 @@ class FLocalizationsAr extends FLocalizations {
   String get multiSelectTagSemanticsLabel => 'إزالة';
 
   @override
-  String get selectHint => 'حدد عنصرا';
+  String get selectHint => 'حدد عنصرًا';
 
   @override
   String get selectSearchHint => 'بحث';
 
   @override
-  String get selectNoResults => 'No matches found.';
+  String get selectNoResults => 'لا توجد نتائج مطابقة.';
 
   @override
   String selectResults(int count) {
-    return '$count نتائج متوفرة';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة متوفرة',
+      few: '$count نتائج متوفرة',
+      two: 'نتيجتان متوفرتان',
+      one: 'نتيجة واحدة متوفرة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -145,7 +161,7 @@ class FLocalizationsAr extends FLocalizations {
   String get selectScrollDownSemanticsLabel => 'التمرير لأسفل';
 
   @override
-  String get sheetSemanticsLabel => 'بطاق ';
+  String get sheetSemanticsLabel => 'بطاقة';
 
   @override
   String get sliderSwitchThumbsSemanticsHint => 'انقر نقرًا مزدوجًا للتبديل بين المقبضين';
@@ -170,7 +186,7 @@ class FLocalizationsAr extends FLocalizations {
   String get textFieldEmailLabel => 'البريد الإلكتروني';
 
   @override
-  String get textFieldClearButtonSemanticsLabel => 'Clear';
+  String get textFieldClearButtonSemanticsLabel => 'مسح';
 
   @override
   String get passwordFieldLabel => 'كلمة المرور';
