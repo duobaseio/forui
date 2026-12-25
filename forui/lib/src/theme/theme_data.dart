@@ -144,6 +144,9 @@ final class FThemeData._({
   /// ```
   @override required final FCardStyle cardStyle,
 
+  /// The carousel style.
+  @override required final FCarouselStyle carouselStyle,
+
   /// The checkbox style.
   ///
   /// ## CLI
@@ -558,6 +561,7 @@ final class FThemeData._({
     FVariants<FButtonVariantConstraint, FButtonVariant, FButtonSizeStyles, FButtonSizesDelta>? buttonStyles,
     FCalendarStyle? calendarStyle,
     FCardStyle? cardStyle,
+    FCarouselStyle? carouselStyle,
     FCheckboxStyle? checkboxStyle,
     FVariants<
       FCircularProgressSizeVariantConstraint,
@@ -651,6 +655,7 @@ final class FThemeData._({
             touch: touch,
           ),
       cardStyle: cardStyle ?? .inherit(colors: colors, typography: typography, style: style, touch: touch),
+      carouselStyle: carouselStyle ?? .inherit(icons: icons),
       checkboxStyle: checkboxStyle ?? .inherit(colors: colors, icons: icons, style: style, touch: touch),
       circularProgressStyles: circularProgressStyles == null
           ? FCircularProgressSizeStyles.inherit(colors: colors, typography: typography)
@@ -799,6 +804,7 @@ final class FThemeData._({
     }, (base, variants) => FButtonStyles(.raw(base, variants))),
     calendarStyle: a.calendarStyle.lerp(b.calendarStyle, t),
     cardStyle: a.cardStyle.lerp(b.cardStyle, t),
+    carouselStyle: a.carouselStyle.lerp(b.carouselStyle, t),
     checkboxStyle: a.checkboxStyle.lerp(b.checkboxStyle, t),
     circularProgressStyles: FVariants.lerpWhereUsing(
       a.circularProgressStyles,
@@ -1353,6 +1359,7 @@ final class FThemeData._({
     FVariantsDelta<FButtonVariantConstraint, FButtonVariant, FButtonSizeStyles, FButtonSizesDelta>? buttonStyles,
     FCalendarStyleDelta? calendarStyle,
     FCardStyleDelta? cardStyle,
+    FCarouselStyleDelta? carouselStyle,
     FCheckboxStyleDelta? checkboxStyle,
     FVariantsDelta<
       FCircularProgressSizeVariantConstraint,
@@ -1427,6 +1434,7 @@ final class FThemeData._({
     buttonStyles: buttonStyles == null ? this.buttonStyles : FButtonStyles(buttonStyles(this.buttonStyles)),
     calendarStyle: calendarStyle?.call(this.calendarStyle) ?? this.calendarStyle,
     cardStyle: cardStyle?.call(this.cardStyle) ?? this.cardStyle,
+    carouselStyle: carouselStyle?.call(this.carouselStyle) ?? this.carouselStyle,
     checkboxStyle: checkboxStyle?.call(this.checkboxStyle) ?? this.checkboxStyle,
     circularProgressStyles: circularProgressStyles == null
         ? this.circularProgressStyles

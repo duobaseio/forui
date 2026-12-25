@@ -1,0 +1,133 @@
+---
+title: Carousel
+description: A carousel that advances one slide at a time.
+apiReference: https://pub.dev/documentation/forui/latest/forui.widgets.carousel/
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs';
+import { Widget } from '@/components/demo/widget';
+import { CodeSnippet } from '@/components/code-snippet/code-snippet';
+import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
+import carouselUsage from '@/snippets/usages/navigation/carousel/carousel.json';
+import defaultSnippet from '@/snippets/examples/navigation/carousel/default.json';
+import sizesSnippet from '@/snippets/examples/navigation/carousel/sizes.json';
+import spacingSnippet from '@/snippets/examples/navigation/carousel/spacing.json';
+import orientationSnippet from '@/snippets/examples/navigation/carousel/orientation.json';
+import loopSnippet from '@/snippets/examples/navigation/carousel/loop.json';
+import apiSnippet from '@/snippets/examples/navigation/carousel/api.json';
+import autoplaySnippet from '@/snippets/examples/navigation/carousel/autoplay.json';
+import rtlSnippet from '@/snippets/examples/navigation/carousel/rtl.json';
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' height={420}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={defaultSnippet} />
+  </Tab>
+</Tabs>
+
+## Usage
+
+Give the carousel a bounded width and height. Swipe or use the previous and next buttons to change slides.
+
+### `FCarousel(...)`
+
+<UsageSnippet usage={carouselUsage} />
+
+Use `control: .managed(...)` to manage the first visible slide internally. Pass either an initial index or a
+`ValueNotifier<int>` controller. Use `control: .lifted(...)` when the parent owns the index. Indices start at zero.
+
+## Examples
+
+### Visible slides
+
+Use `visibleSlides` to fit two or three slides depending on the available width.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='sizes' height={246}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={sizesSnippet} />
+  </Tab>
+</Tabs>
+
+### Slide spacing
+
+The default gap between slides is 20 logical pixels. Set `FCarouselStyle.slideSpacing` to adjust it.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='spacing' height={246}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={spacingSnippet} />
+  </Tab>
+</Tabs>
+
+### Vertical carousel
+
+Use `axis: .vertical` to move the buttons above and below the slides.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='orientation' height={450}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={orientationSnippet} />
+  </Tab>
+</Tabs>
+
+### Looping
+
+Set `loop: true` on the control to wrap between the first and last slides.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='loop' height={420}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={loopSnippet} />
+  </Tab>
+</Tabs>
+
+### Lifted control
+
+Update `index` in `onChange` to accept a slide change and update the counter.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='api' height={420}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={apiSnippet} />
+  </Tab>
+</Tabs>
+
+### Autoplay
+
+Set `autoplay` on the control to advance automatically. Autoplay pauses on hover, focus and touch.
+It respects reduced motion preferences.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='autoplay' height={420}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={autoplaySnippet} />
+  </Tab>
+</Tabs>
+
+### Right-to-left navigation
+
+Navigation follows the surrounding `Directionality`.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name='navigation/carousel' variant='rtl' height={420}/>
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={rtlSnippet} />
+  </Tab>
+</Tabs>
