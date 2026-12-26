@@ -1,0 +1,147 @@
+---
+title: Rating
+description: A row of icons used to display and select a rating.
+apiReference: https://pub.dev/documentation/forui/latest/forui.widgets.rating/
+---
+
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Widget } from '@/components/demo/widget';
+import { CodeSnippet } from '@/components/code-snippet/code-snippet';
+import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
+import defaultSnippet from '@/snippets/examples/form/rating/default.json';
+import sizesSnippet from '@/snippets/examples/form/rating/sizes.json';
+import disabledSnippet from '@/snippets/examples/form/rating/disabled.json';
+import readOnlySnippet from '@/snippets/examples/form/rating/read-only.json';
+import clearableSnippet from '@/snippets/examples/form/rating/clearable.json';
+import maxSnippet from '@/snippets/examples/form/rating/max.json';
+import divisionsSnippet from '@/snippets/examples/form/rating/divisions.json';
+import customIconsSnippet from '@/snippets/examples/form/rating/custom-icons.json';
+import sentimentSnippet from '@/snippets/examples/form/rating/sentiment.json';
+import ratingUsage from '@/snippets/usages/form/rating/rating.json';
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={defaultSnippet} />
+  </Tab>
+</Tabs>
+
+## CLI
+
+To generate a specific style for customization:
+
+<Tabs items={['Rating Sizes', 'Rating']}>
+    <Tab value="Rating Sizes">
+        ```shell copy
+        dart run forui style create rating-sizes
+        ```
+    </Tab>
+    <Tab value="Rating">
+        ```shell copy
+        dart run forui style create rating
+        ```
+    </Tab>
+</Tabs>
+
+Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles the filled part of an icon.
+Use `FRatingStyle.spacing` to adjust the gap between icons.
+
+## Usage
+
+### `FRating(...)`
+
+<UsageSnippet usage={ratingUsage} />
+
+## Examples
+
+### Sizes
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="sizes" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={sizesSnippet} />
+  </Tab>
+</Tabs>
+
+### Disabled
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="disabled" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={disabledSnippet} />
+  </Tab>
+</Tabs>
+
+### Read-only
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="read-only" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={readOnlySnippet} />
+  </Tab>
+</Tabs>
+
+### Clearable
+
+Select the current rating again to clear it.
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="clearable" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={clearableSnippet} />
+  </Tab>
+</Tabs>
+
+### Max
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="max" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={maxSnippet} />
+  </Tab>
+</Tabs>
+
+### Divisions
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="divisions" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={divisionsSnippet} />
+  </Tab>
+</Tabs>
+
+### Custom Icons
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="custom-icons" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={customIconsSnippet} />
+  </Tab>
+</Tabs>
+
+### Sentiment
+
+<Tabs items={['Preview', 'Code']}>
+  <Tab value="Preview">
+    <Widget name="form/rating" variant="sentiment" />
+  </Tab>
+  <Tab value="Code">
+    <CodeSnippet snippet={sentimentSnippet} />
+  </Tab>
+</Tabs>

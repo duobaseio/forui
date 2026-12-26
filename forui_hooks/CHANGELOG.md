@@ -1,3 +1,9 @@
+## 0.29.0 (Next)
+
+### `FRating`
+* Add `useFRatingController(...)`.
+
+
 ## 0.28.0
 Add support for Forui `0.28.0`.
 
