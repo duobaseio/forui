@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 final rating = FRating(
+  // {@category "Control"}
+  control: const .managed(),
+  // {@endcategory}
   // {@category "Accessibility"}
   autofocus: false,
   focusNode: null,
@@ -13,29 +16,31 @@ final rating = FRating(
   semanticValueFormatterCallback: (value) => '$value stars',
   // {@endcategory}
   // {@category "Core"}
-  count: 5,
-  divisions: 2,
   enabled: true,
   readOnly: false,
   clearable: true,
-  fillSelectedOnly: false,
   size: .lg,
-  onPreviewChange: (rating) {},
   onHoverChange: (hovered) {},
+  onPreviewChange: (rating) {},
   style: const .delta(spacing: 8),
-  filledIcon: const Icon(FLucideIcons.star),
-  emptyIcon: const Icon(FLucideIcons.starOff),
-  halfFilledIcon: const Icon(FLucideIcons.starHalf),
-  emptyIconBuilder: null,
-  filledIconBuilder: null,
-  // {@endcategory}
-  // {@category "Control"}
-  control: .managed(initial: 2.5, onChange: (rating) {}),
+  filledIconBuilder: FRating.defaultFilledIconBuilder,
+  emptyIconBuilder: FRating.defaultEmptyIconBuilder,
+  halfIconBuilder: (context, style, index) => const Icon(FLucideIcons.starHalf),
   // {@endcategory}
 );
 
-// {@category "Control" ".managed()"}
-final managed = FRating(control: .managed(initial: 2.5, onChange: (rating) {}));
+// {@category "Control" "`.lifted()`"}
+/// Externally controls the rating's value.
+final FRatingControl lifted = .lifted(value: 2.5, onChange: (value) {}, max: 5, divisions: 2);
 
-// {@category "Control" ".lifted()"}
-final lifted = FRating(control: .lifted(value: 2.5, onChange: (rating) {}));
+// {@category "Control" "`.managed()` with internal controller"}
+/// Manages the rating's value internally.
+final FRatingControl internal = .managed(initial: 2.5, max: 5, divisions: 2, onChange: (value) {});
+
+// {@category "Control" "`.managed()` with external controller"}
+/// Uses an external `FRatingController` to control the rating's value.
+final FRatingControl external = .managed(
+  // For demonstration purposes only. Don't create a controller inline, store in a State instead.
+  controller: FRatingController(value: 2.5, max: 5, divisions: 2),
+  onChange: (value) {},
+);

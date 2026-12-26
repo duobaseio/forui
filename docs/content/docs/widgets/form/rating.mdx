@@ -9,14 +9,14 @@ import { Widget } from '@/components/demo/widget';
 import { CodeSnippet } from '@/components/code-snippet/code-snippet';
 import { UsageSnippet } from '@/components/usage-snippet/usage-snippet';
 import defaultSnippet from '@/snippets/examples/form/rating/default.json';
-import fractionalValueSnippet from '@/snippets/examples/form/rating/fractional-value.json';
-import interactiveSnippet from '@/snippets/examples/form/rating/interactive.json';
-import valueSnippet from '@/snippets/examples/form/rating/value.json';
-import optionsSnippet from '@/snippets/examples/form/rating/options.json';
-import clearSnippet from '@/snippets/examples/form/rating/clear.json';
-import fractionsSnippet from '@/snippets/examples/form/rating/fractions.json';
-import symbolsSnippet from '@/snippets/examples/form/rating/symbols.json';
-import formSnippet from '@/snippets/examples/form/rating/form.json';
+import sizesSnippet from '@/snippets/examples/form/rating/sizes.json';
+import disabledSnippet from '@/snippets/examples/form/rating/disabled.json';
+import readOnlySnippet from '@/snippets/examples/form/rating/read-only.json';
+import clearableSnippet from '@/snippets/examples/form/rating/clearable.json';
+import maxSnippet from '@/snippets/examples/form/rating/max.json';
+import divisionsSnippet from '@/snippets/examples/form/rating/divisions.json';
+import customIconsSnippet from '@/snippets/examples/form/rating/custom-icons.json';
+import sentimentSnippet from '@/snippets/examples/form/rating/sentiment.json';
 import ratingUsage from '@/snippets/usages/form/rating/rating.json';
 
 <Tabs items={['Preview', 'Code']}>
@@ -30,9 +30,20 @@ import ratingUsage from '@/snippets/usages/form/rating/rating.json';
 
 ## CLI
 
-```shell copy
-dart run forui style create rating
-```
+To generate a specific style for customization:
+
+<Tabs items={['Rating Sizes', 'Rating']}>
+    <Tab value="Rating Sizes">
+        ```shell copy
+        dart run forui style create rating-sizes
+        ```
+    </Tab>
+    <Tab value="Rating">
+        ```shell copy
+        dart run forui style create rating
+        ```
+    </Tab>
+</Tabs>
 
 Use `FRatingStyle.iconStyle` to configure the icons. The `selected` variant styles the filled part of an icon.
 Use `FRatingStyle.spacing` to adjust the gap between icons.
@@ -45,108 +56,92 @@ Use `FRatingStyle.spacing` to adjust the gap between icons.
 
 ## Examples
 
-### Fractional Rating
-
-Pass a fractional value through `control: .lifted(value: ...)` to display a partially filled icon.
+### Sizes
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="fractional-value" />
+    <Widget name="form/rating" variant="sizes" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={fractionalValueSnippet} />
+    <CodeSnippet snippet={sizesSnippet} />
   </Tab>
 </Tabs>
 
-### Value Label
+### Disabled
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="value" />
+    <Widget name="form/rating" variant="disabled" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={valueSnippet} />
+    <CodeSnippet snippet={disabledSnippet} />
   </Tab>
 </Tabs>
 
-### Editable Rating
-
-Use `control: .managed(initial: ...)` to let the widget manage its rating. Use
-`control: .lifted(value: ..., onChange: ...)` to store the rating in the parent and update it from `onChange`.
-Hover to preview a selection or use the arrow keys to adjust the rating when focused.
+### Read-only
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="interactive" />
+    <Widget name="form/rating" variant="read-only" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={interactiveSnippet} />
+    <CodeSnippet snippet={readOnlySnippet} />
   </Tab>
 </Tabs>
 
-### Size and Count
+### Clearable
 
-Choose a `size` variant and set `count` for the number of icons. Use `FRatingStyle.iconStyle` to change their colors.
-Use `fillSelectedOnly` to fill just the selected icon.
+Select the current rating again to clear it.
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="options" />
+    <Widget name="form/rating" variant="clearable" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={optionsSnippet} />
+    <CodeSnippet snippet={clearableSnippet} />
   </Tab>
 </Tabs>
 
-### Clear Rating
-
-With `clearable`, select the current value again to reset it to zero.
+### Max
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="clear" />
+    <Widget name="form/rating" variant="max" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={clearSnippet} />
+    <CodeSnippet snippet={maxSnippet} />
   </Tab>
 </Tabs>
 
-### Fractional Selection
-
-`divisions` sets the number of selectable steps per icon. For example, `divisions: 4` allows quarter steps.
+### Divisions
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="fractions" />
+    <Widget name="form/rating" variant="divisions" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={fractionsSnippet} />
+    <CodeSnippet snippet={divisionsSnippet} />
   </Tab>
 </Tabs>
 
 ### Custom Icons
 
-Pass `emptyIcon` and `filledIcon` to use the same icons throughout. Use the corresponding builders for individual
-icons and `semanticValueFormatterCallback` to describe their values to assistive technologies.
-
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="symbols" />
+    <Widget name="form/rating" variant="custom-icons" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={symbolsSnippet} />
+    <CodeSnippet snippet={customIconsSnippet} />
   </Tab>
 </Tabs>
 
-### Forms
-
-Use a Flutter `FormField<double>` to store, save and reset a rating.
+### Sentiment
 
 <Tabs items={['Preview', 'Code']}>
   <Tab value="Preview">
-    <Widget name="form/rating" variant="form" />
+    <Widget name="form/rating" variant="sentiment" />
   </Tab>
   <Tab value="Code">
-    <CodeSnippet snippet={formSnippet} />
+    <CodeSnippet snippet={sentimentSnippet} />
   </Tab>
 </Tabs>

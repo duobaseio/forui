@@ -6,3 +6,4 @@
 library forui.widgets.rating;
 
 export '../src/widgets/rating/rating.dart';
+export '../src/widgets/rating/rating_controller.dart' hide InternalFRatingControl;

@@ -13,17 +13,19 @@ void main() {
   for (final (name, theme) in [('light', FTheme.neutral.light.desktop), ('dark', FTheme.neutral.dark.desktop)]) {
     final ratings = {
       'empty': const FRating(),
-      'fractional': const FRating(control: .lifted(value: 2.5), halfFilledIcon: Icon(FLucideIcons.starHalf)),
-      'full': const FRating(control: .lifted(value: 5)),
-      'custom-icons': const FRating(
-        count: 3,
-        control: .lifted(value: 2),
-        size: .xl,
-        filledIcon: Icon(FLucideIcons.heart),
-        emptyIcon: Icon(FLucideIcons.heartOff),
-        style: .delta(spacing: 8),
+      'fractional': FRating(
+        control: const .managed(initial: 2.5, divisions: 2),
+        halfIconBuilder: (_, _, _) => const Icon(FLucideIcons.starHalf),
       ),
-      'disabled': const FRating(count: 3, control: .lifted(value: 2), enabled: false),
+      'full': const FRating(control: .managed(initial: 5)),
+      'custom-icons': FRating(
+        control: const .managed(initial: 2, max: 3),
+        size: .xl,
+        filledIconBuilder: (_, _, _) => const Icon(FLucideIcons.heart),
+        emptyIconBuilder: (_, _, _) => const Icon(FLucideIcons.heartOff),
+        style: const .delta(spacing: 8),
+      ),
+      'disabled': const FRating(control: .managed(initial: 2, max: 3), enabled: false),
     };
 
     for (final MapEntry(key: configuration, value: rating) in ratings.entries) {
