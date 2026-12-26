@@ -1,8 +1,11 @@
-## 0.28.2 (Next)
+## 0.29.0 (Next)
 
 ### `FLocalizations`
 * Fix missing and incorrect Arabic translations.
 
+
+### `FRating`
+* Add `FRating` for displaying and selecting ratings.
 
 ### `FResizable`
 * Fix `FResizable` not resizing the regions past a region that is at its minimum extent.
@@ -10,7 +13,6 @@
 
 ### `FSlider`
 * Fix `FSlider` with a lifted control throwing inside a `Form` when the value changes.
-
 
 ## 0.28.1
 
