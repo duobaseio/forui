@@ -585,6 +585,49 @@ void main() {
     });
   });
 
+  // Toasts of different widths should keep their horizontal alignment as others are added. Only the entrances of the
+  // second and third toasts are recorded, two rows each.
+  group('expanded with different widths', () {
+    for (final (name, alignment) in [
+      ('bottomCenter', FToastAlignment.bottomCenter),
+      ('bottomRight', FToastAlignment.bottomRight),
+    ]) {
+      testWidgets('$name motion', (tester) async {
+        final sheet = autoDispose(AnimationSheetBuilder(frameSize: const Size(400, 600)));
+
+        Widget build() => TestScaffold(
+          child: FToaster(
+            style: const .delta(expandBehavior: .always),
+            child: Align(
+              alignment: .topCenter,
+              child: Row(
+                mainAxisSize: .min,
+                children: [small('1', alignment), big('2', alignment), small('3', alignment)],
+              ),
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(sheet.record(build(), recording: false));
+        await tester.tap(find.text('1'));
+        await tester.pumpAndSettle();
+
+        for (final text in ['2', '3']) {
+          await tester.tap(find.text(text));
+          await tester.pump(); // Insert the toast and start the entrance.
+          await tester.pumpFrames(sheet.record(build()), const Duration(milliseconds: 300));
+          await tester.pumpWidget(sheet.record(build(), recording: false));
+          await tester.pumpAndSettle();
+        }
+
+        await expectLater(sheet.collate(9), matchesGoldenFile('toast/different-widths-motion-$name.png'));
+
+        // Unmount the toaster to cancel the toasts' pending auto-dismiss timers.
+        await tester.pumpWidget(TestScaffold(child: const SizedBox()));
+      });
+    }
+  });
+
   group('accessibility', () {
     for (final (name, features) in [
       ('full', const FakeAccessibilityFeatures()),

@@ -224,6 +224,74 @@ void main() {
     });
   }
 
+  group('horizontal alignment when expanded', () {
+    const widths = {'1': 200.0, '2': 300.0, '3': 250.0};
+
+    for (final (FToastAlignment alignment, double Function(Rect) anchor) in [
+      (.topLeft, (rect) => rect.left),
+      (.topCenter, (rect) => rect.center.dx),
+      (.topRight, (rect) => rect.right),
+      (.bottomLeft, (rect) => rect.left),
+      (.bottomCenter, (rect) => rect.center.dx),
+      (.bottomRight, (rect) => rect.right),
+    ]) {
+      testWidgets('$alignment - toasts of different widths do not shift', (tester) async {
+        late BuildContext context;
+        await tester.pumpWidget(
+          TestScaffold.app(
+            child: FToaster(
+              style: const .delta(expandBehavior: .always),
+              child: Builder(
+                builder: (c) {
+                  context = c;
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+          ),
+        );
+
+        FToasterEntry show(String text) => showRawFToast(
+          context: context,
+          alignment: alignment,
+          duration: null,
+          builder: (_, _) => SizedBox(width: widths[text], height: 50, child: Text(text)),
+        );
+
+        // This is only accurate when fully expanded as it does not include the transform applied when painting.
+        double position(String text) =>
+            anchor(tester.getRect(find.ancestor(of: find.text(text), matching: find.byType(SizedBox)).first));
+
+        // Checks every frame as a toast that shifts still ends up at the correct position.
+        Future<void> expectAligned(List<String> texts, double expected) async {
+          await tester.pump();
+          for (var i = 0; i < 60; i++) {
+            for (final text in texts) {
+              expect(position(text), moreOrLessEquals(expected, epsilon: 0.01), reason: 'toast $text, frame $i');
+            }
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+
+        show('1');
+        await tester.pumpAndSettle();
+        final expected = position('1');
+
+        final middle = show('2');
+        await expectAligned(['1', '2'], expected);
+
+        final front = show('3');
+        await expectAligned(['1', '2', '3'], expected);
+
+        middle.dismiss();
+        await expectAligned(['1', '3'], expected);
+
+        front.dismiss();
+        await expectAligned(['1'], expected);
+      });
+    }
+  });
+
   testWidgets('press pauses again after all toasts are swiped away while paused', (tester) async {
     await tester.pumpWidget(
       TestScaffold(

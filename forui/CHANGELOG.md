@@ -14,6 +14,10 @@
 ### `FSlider`
 * Fix `FSlider` with a lifted control throwing inside a `Form` when the value changes.
 
+
+### `FToaster`
+* Fix toasts of different widths shifting horizontally when a toast is added or removed while expanded.
+
 ## 0.28.1
 
 ### `FAutocomplete`

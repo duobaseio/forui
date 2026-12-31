@@ -197,8 +197,10 @@ class RenderAnimatedToaster extends RenderBox
     while (child != null) {
       final data = child.parentData! as AnimatedToasterParentData;
       // Horizontally aligns the toast to the left, center or right based on [expandedAlignTransform].
+      //
+      // This is not scaled by the toast's transition. The transition restarts whenever the toast's index changes, which
+      // would move a toast that is already aligned.
       final translateX =
-          data.transition *
           expand *
           switch (expandedAlignTransform.dx) {
             -1 => 0,
