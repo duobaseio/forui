@@ -1,3 +1,7 @@
+## 0.29.0
+* Update icons to Lucide 1.97.0.
+
+
 ## 0.28.0
 * Update icons to Lucide 1.73.0.
 

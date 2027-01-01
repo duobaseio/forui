@@ -1,4 +1,4 @@
-## 0.29.0 (Next)
+## 0.29.0
 
 ### `FRating`
 * Add `useFRatingController(...)`.

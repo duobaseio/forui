@@ -1,3 +1,7 @@
+## 0.29.0
+Bump to remain consistent with the `forui` package.
+
+
 ## 0.28.0
 This update requires Flutter 3.50.0 and Dart 3.14.0.
 
