@@ -1,6 +1,6 @@
 name: forui_lucide
 description: Lucide icons for Forui, a set of beautifully designed, minimalistic widgets for desktop & touch devices.
-version: 0.28.0
+version: 0.29.0
 homepage: https://forui.dev/
 documentation: https://forui.dev/docs
 repository: https://github.com/duobaseio/forui/tree/main/forui_lucide
@@ -23,6 +23,8 @@ dependencies:
 dev_dependencies:
   code_builder: ^4.10.0
   dart_style: ^3.0.0
+  flutter_test:
+    sdk: flutter
   html: ^0.15.0
   sugar: ^4.0.0
 
