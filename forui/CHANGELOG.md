@@ -1,5 +1,9 @@
 ## 0.29.0 (Next)
 
+### `FCarousel`
+* Add `FCarousel`.
+
+
 ### `FLocalizations`
 * Fix missing and incorrect Arabic translations.
 
